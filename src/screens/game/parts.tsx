@@ -1,11 +1,12 @@
 // Pieces of the game screen shared by local and online play.
 import type { ReactNode } from 'react'
+import { useLayoutEffect, useState } from 'react'
 import { motion } from 'motion/react'
 import { RULES, type Position } from '../../engine'
 import type { PlayerView } from '../../engine/view'
 import { Board } from '../../components/Board'
 import { Marker, Pips } from '../../components/ui'
-import { FRAMED_RATIO, useFitWidth } from '../../components/useFit'
+import { FRAMED_RATIO } from '../../components/useFit'
 
 export function PlayerChip({
   p,
@@ -70,16 +71,38 @@ export function BottomBar({ children }: { children?: ReactNode }) {
   )
 }
 
-/** The board area between Instructions and BottomBar. Same size on every screen. */
+/** Side columns on wide screens: 16rem (w-64) each, plus the 1.5rem gap. */
+const SIDE = 256 + 24
+
+/**
+ * The board area between Instructions and BottomBar. Same size on every screen.
+ * On wide screens the board sits in the exact middle of the window (lined up with the title),
+ * with matching columns on both sides, and the opponent's board right next to it on the right.
+ */
 export function BoardArea({ board, aside }: { board: (width: number) => ReactNode; aside?: ReactNode }) {
-  const { ref, width } = useFitWidth<HTMLDivElement>(FRAMED_RATIO)
+  const [el, setEl] = useState<HTMLDivElement | null>(null)
+  const [width, setWidth] = useState(0)
+  useLayoutEffect(() => {
+    if (!el) return
+    const measure = () => {
+      const { width: w, height: h } = el.getBoundingClientRect()
+      const wide = window.matchMedia('(min-width: 1024px)').matches
+      const room = wide ? w - 2 * SIDE : w
+      setWidth(Math.max(120, Math.floor(Math.min(room, h / FRAMED_RATIO, 640))))
+    }
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [el])
   return (
-    <div className="flex min-h-0 flex-1 gap-6 px-3 lg:px-8">
-      <div ref={ref} className="flex min-h-0 flex-1 items-start justify-center">
-        {width > 0 && <div style={{ width }}>{board(width)}</div>}
+    <div className="flex min-h-0 flex-1 px-3 lg:px-8">
+      <div ref={setEl} className="flex min-h-0 min-w-0 flex-1 items-start justify-center gap-6">
+        {/* left column mirrors the right one so the board stays centred and never slides sideways */}
+        <div className="hidden min-w-64 flex-1 lg:block" aria-hidden />
+        {width > 0 && <div className="shrink-0" style={{ width }}>{board(width)}</div>}
+        <div className="hidden min-w-64 flex-1 justify-start lg:flex">{aside}</div>
       </div>
-      {/* wide screens: the side column is always reserved so the board never slides sideways */}
-      {aside ?? <div className="hidden w-64 shrink-0 lg:block" aria-hidden />}
     </div>
   )
 }
