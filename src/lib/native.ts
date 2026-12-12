@@ -4,7 +4,7 @@ import { Haptics, ImpactStyle, NotificationType } from '@capacitor/haptics'
 
 export const isNative = Capacitor.isNativePlatform()
 
-export type Buzz = 'tap' | 'flip' | 'clash' | 'win' | 'tie'
+export type Buzz = 'tap' | 'flip' | 'clash' | 'win' | 'tie' | 'victory'
 
 /** A short vibration that matches what just happened on screen. */
 export function buzz(kind: Buzz) {
@@ -16,8 +16,11 @@ export function buzz(kind: Buzz) {
         return Haptics.impact({ style: ImpactStyle.Light })
       case 'flip':
         return Haptics.impact({ style: ImpactStyle.Medium })
+      // The big moments use the phone's classic buzz. It works even when an iPhone's
+      // System Haptics setting is off, which silences the lighter taps.
       case 'clash':
-        return Haptics.impact({ style: ImpactStyle.Heavy })
+      case 'victory':
+        return Haptics.vibrate()
       case 'win':
         return Haptics.notification({ type: NotificationType.Success })
       case 'tie':

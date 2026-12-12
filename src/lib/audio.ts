@@ -40,7 +40,7 @@ function tone(freq: number, start: number, dur: number, type: OscillatorType, ga
 }
 
 // Each sound has a matching vibration in the iPhone app (separate setting, on by default).
-const BUZZ: Record<Sfx, Buzz> = { flip: 'flip', select: 'tap', clash: 'clash', win: 'win', capture: 'flip', victory: 'win', tie: 'tie' }
+const BUZZ: Record<Sfx, Buzz> = { flip: 'flip', select: 'tap', clash: 'clash', win: 'win', capture: 'flip', victory: 'victory', tie: 'tie' }
 
 export function play(sfx: Sfx) {
   if (vibrate) buzz(BUZZ[sfx])
