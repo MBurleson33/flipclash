@@ -11,10 +11,11 @@ export function buzz(kind: Buzz) {
   if (!isNative) return
   const run = () => {
     switch (kind) {
+      // (selectionChanged does nothing on iOS unless a selection was started, so taps use a light impact)
       case 'tap':
-        return Haptics.selectionChanged()
-      case 'flip':
         return Haptics.impact({ style: ImpactStyle.Light })
+      case 'flip':
+        return Haptics.impact({ style: ImpactStyle.Medium })
       case 'clash':
         return Haptics.impact({ style: ImpactStyle.Heavy })
       case 'win':
