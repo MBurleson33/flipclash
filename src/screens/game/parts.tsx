@@ -48,13 +48,38 @@ export function PlayerChip({
   )
 }
 
+export type TurnTone = 'you' | 'defend' | 'them' | 'clash'
+export interface TurnBadge {
+  text: string
+  tone: TurnTone
+}
+const BADGE: Record<TurnTone, string> = {
+  you: 'bg-clash-500 text-white shadow-[0_0_18px_-2px_rgba(232,35,26,0.8)]',
+  defend: 'bg-[#f5b70a] text-ink-900 shadow-[0_0_18px_-2px_rgba(245,183,10,0.75)]',
+  them: 'bg-ink-600 text-steel-100 ring-1 ring-steel-400/40',
+  clash: 'bg-white text-ink-900',
+}
+
 /**
- * Instructions above the board. Fixed height (2 lines of title + 3 of hint) on every screen,
- * so the board never jumps when the text changes length.
+ * Instructions above the board. Fixed height (turn banner + 2 lines of title + 3 of hint) on every screen,
+ * so the board never jumps when the text changes length. The banner row is always reserved.
  */
-export function Instructions({ title, hint }: { title: ReactNode; hint: ReactNode }) {
+export function Instructions({ title, hint, badge }: { title: ReactNode; hint: ReactNode; badge?: TurnBadge | null }) {
   return (
-    <div className="h-[8rem] shrink-0 overflow-hidden px-4 pt-1 text-center" aria-live="polite">
+    <div className="h-[9.75rem] shrink-0 overflow-hidden px-4 pt-1 text-center" aria-live="polite">
+      <div className="mb-1.5 flex h-7 items-center justify-center">
+        {badge && (
+          <motion.span
+            key={badge.text}
+            initial={{ scale: 0.7, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ type: 'spring', stiffness: 420, damping: 22 }}
+            className={`cut-sm px-3 py-1 font-display text-xs font-bold tracking-[0.2em] uppercase ${BADGE[badge.tone]}`}
+          >
+            {badge.text}
+          </motion.span>
+        )}
+      </div>
       <h1 className="line-clamp-2 font-display text-xl leading-7 font-bold tracking-wide text-white uppercase">{title}</h1>
       <p className="mt-1 line-clamp-3 text-sm leading-5 text-steel-300">{hint}</p>
     </div>
@@ -102,6 +127,7 @@ export function ThinkingDots() {
 export function PlayArea({
   title,
   hint,
+  badge,
   me,
   opponent,
   phase,
@@ -111,6 +137,7 @@ export function PlayArea({
 }: {
   title: string
   hint: string
+  badge?: TurnBadge | null
   me: PlayerView
   opponent?: PlayerView
   phase: string
@@ -120,7 +147,7 @@ export function PlayArea({
 }) {
   return (
     <>
-      <Instructions title={title} hint={hint} />
+      <Instructions title={title} hint={hint} badge={badge} />
       <BoardArea
         board={() => (
           <Board
@@ -150,17 +177,19 @@ export function PlayArea({
 export function ChooseOpponent({
   title,
   hint,
+  badge,
   options,
   onChoose,
 }: {
   title: string
   hint: string
+  badge?: TurnBadge | null
   options: PlayerView[]
   onChoose: (id: string) => void
 }) {
   return (
     <div className="flex flex-1 flex-col items-center overflow-y-auto pb-6">
-      <Instructions title={title} hint={hint} />
+      <Instructions title={title} hint={hint} badge={badge} />
       <div className="mt-4 grid w-full max-w-3xl gap-4 px-4 sm:grid-cols-3">
         {options.map((o) => (
           <button
@@ -216,19 +245,24 @@ export function BotThinking({
   seat: number
   phase: string
   board: PlayerView
+  /** who the computer is battling; "you" when it's the only human */
   against?: string
 }) {
+  const vs = against === 'you' ? 'you' : against
   const what =
     phase === 'peek'
       ? `is secretly looking at ${RULES.peekCount} of its own cards (not a move)…`
       : phase === 'choose-opponent'
         ? 'is choosing who to clash with…'
         : phase === 'select-defender'
-          ? `is picking a card to battle ${against}…`
-          : `is picking a card to battle ${against}…`
+          ? `is picking a card to defend against ${vs}…`
+          : `is picking a card to attack ${vs}…`
+  const badgeText =
+    phase === 'peek' ? `${name} is peeking` : phase === 'select-defender' ? `${name} defends` : `${name}’s turn`
   return (
     <>
       <Instructions
+        badge={{ text: badgeText, tone: 'them' }}
         title={
           <>
             <Marker seat={seat} /> {name}
@@ -241,7 +275,7 @@ export function BotThinking({
           </>
         }
       />
-      <BoardArea board={() => <div className="opacity-90"><Board player={board} owner="name" /></div>} />
+      <BoardArea board={() => <div className="opacity-80 saturate-50"><Board player={board} owner="name" /></div>} />
       <BottomBar>
         <ActionHint>Computer’s turn</ActionHint>
       </BottomBar>

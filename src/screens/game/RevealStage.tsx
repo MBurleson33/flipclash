@@ -39,6 +39,13 @@ export function RevealStage({
   const winner = clash.winnerId ? view.players.find((p) => p.id === clash.winnerId)! : null
   const aWins = clash.winnerId === attacker.id
   const dWins = clash.winnerId === defender.id
+  // Whoever's phone this is (or the only human vs computers) always stays on the left, labelled "You".
+  const viewerDefends = !!viewerId && viewerId === defender.id
+  const nameOf = (p: { id: string; name: string }) => (viewerId && p.id === viewerId ? 'You' : p.name)
+  const winnerName = winner ? nameOf(winner) : ''
+  const winnerOnLeft = viewerDefends ? dWins : aWins
+  const aName = nameOf(attacker)
+  const clashBadge = { text: `${aName} ${aName === 'You' ? 'attack' : 'attacks'} ${nameOf(defender) === 'You' ? 'you' : nameOf(defender)}`, tone: 'clash' as const }
 
   useEffect(() => {
     const ms = (n: number) => Math.max(20, n * speed)
@@ -89,12 +96,13 @@ export function RevealStage({
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       {step !== 'capture' ? (
-        <Instructions title={turnLabel} hint={decided ? 'Higher number wins the other card.' : 'Both cards flip at the same time…'} />
+        <Instructions badge={clashBadge} title={turnLabel} hint={decided ? 'Higher number wins the other card.' : 'Both cards flip at the same time…'} />
       ) : (
         <Instructions
+          badge={clashBadge}
           title={
             <>
-              <Marker seat={winner!.seat} /> {winner!.name} gets a win
+              <Marker seat={winner!.seat} /> {winnerName} {winnerName === 'You' ? 'get' : 'gets'} a win
             </>
           }
           hint={
@@ -123,20 +131,34 @@ export function RevealStage({
                 colors={['#ffd75e', '#f5b70a', '#fff4c2']}
                 count={34}
                 rise
-                origin={{ x: aWins ? 0.2 : 0.8, y: 0.85 }}
+                origin={{ x: winnerOnLeft ? 0.2 : 0.8, y: 0.85 }}
               />
               <ImpactFlash fire={impact} />
+{viewerDefends ? (
               <Fighter
-                name={attacker.name}
+                name={nameOf(defender)}
+                seat={defender.seat}
+                card={dCard}
+                flipped={flipped}
+                win={decided && dWins}
+                lose={decided && aWins}
+                tie={decided && !winner}
+                from={viewerDefends ? -1 : 1}
+                impact={!!impact}
+              />
+              ) : (
+              <Fighter
+                name={nameOf(attacker)}
                 seat={attacker.seat}
                 card={aCard}
                 flipped={flipped}
                 win={decided && aWins}
                 lose={decided && dWins}
                 tie={decided && !winner}
-                from={-1}
+                from={viewerDefends ? 1 : -1}
                 impact={!!impact}
               />
+              )}
               <motion.div
                 className="relative z-10 font-display text-3xl font-bold italic sm:text-5xl"
                 style={{
@@ -150,23 +172,37 @@ export function RevealStage({
               >
                 VS
               </motion.div>
+{viewerDefends ? (
               <Fighter
-                name={defender.name}
+                name={nameOf(attacker)}
+                seat={attacker.seat}
+                card={aCard}
+                flipped={flipped}
+                win={decided && aWins}
+                lose={decided && dWins}
+                tie={decided && !winner}
+                from={viewerDefends ? 1 : -1}
+                impact={!!impact}
+              />
+              ) : (
+              <Fighter
+                name={nameOf(defender)}
                 seat={defender.seat}
                 card={dCard}
                 flipped={flipped}
                 win={decided && dWins}
                 lose={decided && aWins}
                 tie={decided && !winner}
-                from={1}
+                from={viewerDefends ? -1 : 1}
                 impact={!!impact}
               />
+              )}
             </motion.div>
             <div className="mt-6 min-h-16 text-center" aria-hidden>
               {decided && (
                 <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
                   <div className="font-display text-3xl font-bold tracking-wide text-white uppercase">
-                    {winner ? `${winner.name} wins!` : 'Tie!'}
+                    {winner ? (winnerName === 'You' ? 'You win!' : `${winnerName} wins!`) : 'Tie!'}
                   </div>
                   <div className="mt-1 text-steel-300">
                     {winner
