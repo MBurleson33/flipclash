@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { createGame, randomSeed, RULES, type Difficulty, type GameState } from '../engine'
 import { Backdrop, Button, Marker, ScreenHeader, SEAT_STYLE } from '../components/ui'
 import { load, save } from '../lib/storage'
+import { usePro } from '../lib/pro'
 
 const NAMES_KEY = 'flipclash.names.v1'
 const SEATS_KEY = 'flipclash.seats.v2'
@@ -24,11 +25,12 @@ export function SetupScreen({
   onBack: () => void
   onStart: (g: GameState) => void
 }) {
+  const { isPro, askPro } = usePro()
   const [count, setCount] = useState(2)
   const [names, setNames] = useState<string[]>(() => load(NAMES_KEY, ['', '', '', '']))
   const [kinds, setKinds] = useState<SeatKind[]>(() =>
     mode === 'ai'
-      ? load<SeatKind[]>(SEATS_KEY, ['human', 'medium', 'medium', 'medium'])
+      ? load<SeatKind[]>(SEATS_KEY, ['human', 'medium', 'medium', 'medium']).map((k) => (k === 'hard' && !isPro ? 'medium' : k))
       : ['human', 'human', 'human', 'human'],
   )
   const seats = kinds.slice(0, count)
@@ -102,12 +104,17 @@ export function SetupScreen({
                       type="button"
                       role="radio"
                       aria-checked={kind === k.id}
-                      onClick={() => setKind(i, k.id)}
+                      onClick={() => (k.id === 'hard' && !isPro ? askPro('hard') : setKind(i, k.id))}
                       className={`cut-sm min-h-10 px-1 font-display text-xs font-semibold tracking-wide uppercase transition ${
                         kind === k.id ? 'bg-clash-500 text-white' : 'bg-ink-700 text-steel-300'
                       }`}
                     >
                       {k.label}
+                      {k.id === 'hard' && !isPro && (
+                        <span className="ml-1 text-[9px] text-[#ffd75e]" aria-label="Pro">
+                          PRO
+                        </span>
+                      )}
                     </button>
                   ))}
                 </div>
