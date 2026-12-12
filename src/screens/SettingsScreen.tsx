@@ -2,10 +2,12 @@ import { Backdrop, ScreenHeader } from '../components/ui'
 import { useSettings } from '../lib/settings'
 import { play } from '../lib/audio'
 import { Toggle } from './game/parts'
-import { isNative } from '../lib/native'
+import { isNative, hapticsCheck } from '../lib/native'
+import { useState } from 'react'
 
 export function SettingsScreen({ onBack }: { onBack: () => void }) {
   const { settings, update } = useSettings()
+  const [check, setCheck] = useState<string[] | null>(null)
   return (
     <main className="min-h-dvh">
       <Backdrop />
@@ -46,6 +48,27 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
                   if (v) setTimeout(() => play('clash'), 60)
                 }}
               />
+            </div>
+          )}
+          {isNative && (
+            <div className="mt-3 px-1">
+              <button
+                type="button"
+                onClick={async () => {
+                  setCheck(['Testing… you should feel four different vibrations'])
+                  setCheck(await hapticsCheck())
+                }}
+                className="cut-sm min-h-11 w-full bg-ink-700 font-display font-semibold tracking-wide text-steel-100 uppercase"
+              >
+                Test vibration
+              </button>
+              {check && (
+                <ul className="mt-2 space-y-0.5 font-mono text-xs text-steel-300">
+                  {check.map((l) => (
+                    <li key={l}>{l}</li>
+                  ))}
+                </ul>
+              )}
             </div>
           )}
         </section>
