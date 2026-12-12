@@ -30,30 +30,6 @@ export function buzz(kind: Buzz) {
   run()?.catch(() => {})
 }
 
-/** Runs each kind of vibration one by one and reports what happened (Settings > Test vibration). */
-export async function hapticsCheck(): Promise<string[]> {
-  const out: string[] = []
-  out.push(`App: ${isNative ? 'iPhone app' : 'browser'} (${Capacitor.getPlatform()})`)
-  out.push(`Vibration plugin: ${Capacitor.isPluginAvailable('Haptics') ? 'found' : 'MISSING'}`)
-  const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
-  const tries: [string, () => Promise<void>][] = [
-    ['Light tap', () => Haptics.impact({ style: ImpactStyle.Light })],
-    ['Heavy tap', () => Haptics.impact({ style: ImpactStyle.Heavy })],
-    ['Success', () => Haptics.notification({ type: NotificationType.Success })],
-    ['Long buzz', () => Haptics.vibrate({ duration: 400 })],
-  ]
-  for (const [name, fn] of tries) {
-    try {
-      await fn()
-      out.push(`${name}: sent`)
-    } catch (e) {
-      out.push(`${name}: ERROR ${e instanceof Error ? e.message : String(e)}`)
-    }
-    await wait(700)
-  }
-  return out
-}
-
 /** Status bar and splash screen setup for the iPhone app. */
 export async function setupNative() {
   if (!isNative) return

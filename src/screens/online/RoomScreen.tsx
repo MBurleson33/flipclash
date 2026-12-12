@@ -404,7 +404,7 @@ function OnlineGame({
       {content}
 
       {view.phase === 'finished' && (
-        <Victory view={view} onPlayAgain={room.you.isHost ? () => send({ t: 'rematch' }) : undefined} onMenu={onLeave} />
+        <Victory view={view} viewerId={meId} onPlayAgain={room.you.isHost ? () => send({ t: 'rematch' }) : undefined} onMenu={onLeave} />
       )}
 
       <Dialog open={menu && !confirmLeave} title={`Room ${room.code}`} onClose={() => setMenu(false)}>
