@@ -8,9 +8,10 @@ export interface Settings {
   volume: number // 0..1
   intensity: 'full' | 'subtle'
   reducedMotion: boolean
+  vibration: boolean // iPhone app only
 }
 
-const DEFAULTS: Settings = { sound: false, volume: 0.6, intensity: 'full', reducedMotion: false }
+const DEFAULTS: Settings = { sound: false, volume: 0.6, intensity: 'full', reducedMotion: false, vibration: true }
 const KEY = 'flipclash.settings.v1'
 
 interface Ctx {
@@ -41,8 +42,8 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   }, [settings])
 
   useEffect(() => {
-    configureAudio(settings.sound, settings.volume)
-  }, [settings.sound, settings.volume])
+    configureAudio(settings.sound, settings.volume, settings.vibration)
+  }, [settings.sound, settings.volume, settings.vibration])
 
   const reduced = settings.reducedMotion || systemReduced
   const value = useMemo<Ctx>(
