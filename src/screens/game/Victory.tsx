@@ -12,8 +12,11 @@ export function Victory({
   view,
   onPlayAgain,
   onMenu,
+  viewerId = null,
 }: {
   view: GameView
+  /** The player holding this device (vs computer, or online), shown as "You". */
+  viewerId?: string | null
   /** Leave out to show a waiting note instead (online, when you're not the host). */
   onPlayAgain?: () => void
   onMenu: () => void
@@ -22,6 +25,8 @@ export function Victory({
   const result = view.result!
   const winners = result.winnerIds.map((id) => view.players.find((p) => p.id === id)!)
   const isDraw = winners.length > 1
+  const youWon = !isDraw && !!viewerId && winners[0].id === viewerId
+  const nameOf = (p: { id: string; name: string }) => (viewerId && p.id === viewerId ? 'You' : p.name)
 
   useEffect(() => {
     play('victory')
@@ -48,7 +53,7 @@ export function Victory({
       animate={{ opacity: 1 }}
       role="dialog"
       aria-modal="true"
-      aria-label={isDraw ? 'Draw' : `${winners[0].name} wins`}
+      aria-label={isDraw ? 'Draw' : youWon ? 'You win' : `${winners[0].name} wins`}
     >
       <Backdrop dim={0.45} />
       <LightRays className="-z-[5]" />
@@ -73,7 +78,7 @@ export function Victory({
         transition={{ type: 'spring', stiffness: 180, damping: 14, delay: 0.2 }}
       >
         <p className="font-display text-sm font-semibold tracking-[0.3em] text-steel-400 uppercase">
-          {isDraw ? "It's a draw" : 'Winner'}
+          {isDraw ? "It's a draw" : youWon ? 'Victory' : 'Winner'}
         </p>
         <h2 className="mt-1 font-display text-5xl font-bold text-white sm:text-6xl">
           {winners.map((w) => (
@@ -88,14 +93,16 @@ export function Victory({
                   filter: 'drop-shadow(0 0 14px rgba(245,183,10,0.45))',
                 }}
               >
-                {w.name}
+                {youWon ? 'You win!' : nameOf(w)}
               </span>
             </span>
           ))}
         </h2>
         <p className="mt-2 text-steel-300">
           {result.reason === 'four-prizes'
-            ? 'Got all 4 wins!'
+            ? youWon
+              ? 'You got all 4 wins!'
+              : 'Got all 4 wins!'
             : 'The cards ran out — most wins (then highest total) takes it.'}
         </p>
       </motion.div>
@@ -107,7 +114,7 @@ export function Victory({
             <li key={s.playerId} className="cut-sm flex items-center gap-3 bg-ink-800/85 px-4 py-2.5 ring-1 ring-steel-400/20">
               <span className="w-5 font-display font-bold text-steel-400">{i + 1}</span>
               <Marker seat={p.seat} />
-              <span className="flex-1 truncate font-display font-semibold text-white">{p.name}</span>
+              <span className="flex-1 truncate font-display font-semibold text-white">{nameOf(p)}</span>
               <Pips filled={s.prizes} />
               <span className="w-14 text-right text-sm text-steel-300" aria-label={`total of won cards ${s.total}`}>
                 Σ {s.total}

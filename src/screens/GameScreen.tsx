@@ -346,7 +346,7 @@ export function GameScreen({ initial, onExit, onRestart, onHowToPlay, onSaved }:
       </AnimatePresence>
 
       {state.phase === 'finished' && (
-        <Victory view={publicView} onPlayAgain={restart} onMenu={() => onExit(false)} />
+        <Victory view={publicView} viewerId={soloId} onPlayAgain={restart} onMenu={() => onExit(false)} />
       )}
 
       {/* ---------- pause menu ---------- */}
