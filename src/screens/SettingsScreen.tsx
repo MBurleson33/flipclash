@@ -2,6 +2,7 @@ import { Backdrop, ScreenHeader } from '../components/ui'
 import { useSettings } from '../lib/settings'
 import { play } from '../lib/audio'
 import { Toggle } from './game/parts'
+import { isNative } from '../lib/native'
 
 export function SettingsScreen({ onBack }: { onBack: () => void }) {
   const { settings, update } = useSettings()
@@ -35,6 +36,18 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
               aria-label="Game volume"
             />
           </label>
+          {isNative && (
+            <div className="mt-3">
+              <Toggle
+                label="Vibration"
+                on={settings.vibration}
+                onChange={(v) => {
+                  update({ vibration: v })
+                  if (v) setTimeout(() => play('clash'), 60)
+                }}
+              />
+            </div>
+          )}
         </section>
 
         <section className="cut bg-ink-800/90 p-4 ring-1 ring-steel-400/20">

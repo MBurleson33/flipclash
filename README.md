@@ -66,3 +66,6 @@ src/lib/       art manifest, settings, synthesized sound effects, safe storage
 ```
 
 The engine is `applyAction(state, action) → state` with a seeded shuffle, and the UI only renders `viewFor(state, player)`, which strips hidden information. Computer players and the online room server use that same interface.
+
+## iPhone app
+See [docs/IOS.md](docs/IOS.md): Capacitor wrapper, built and sent to TestFlight by a GitHub Actions Mac.

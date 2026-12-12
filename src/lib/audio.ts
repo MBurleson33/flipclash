@@ -2,13 +2,17 @@
 // Muted by default; the AudioContext is only created after the player turns sound on.
 export type Sfx = 'flip' | 'select' | 'clash' | 'win' | 'capture' | 'victory' | 'tie'
 
+import { buzz, type Buzz } from './native'
+
 let ctx: AudioContext | null = null
 let enabled = false
 let volume = 0.6
+let vibrate = true
 
-export function configureAudio(on: boolean, vol: number) {
+export function configureAudio(on: boolean, vol: number, vib = true) {
   enabled = on
   volume = vol
+  vibrate = vib
   if (on && !ctx) {
     try {
       ctx = new AudioContext()
@@ -35,7 +39,11 @@ function tone(freq: number, start: number, dur: number, type: OscillatorType, ga
   osc.stop(t0 + dur + 0.05)
 }
 
+// Each sound has a matching vibration in the iPhone app (separate setting, on by default).
+const BUZZ: Record<Sfx, Buzz> = { flip: 'flip', select: 'tap', clash: 'clash', win: 'win', capture: 'flip', victory: 'win', tie: 'tie' }
+
 export function play(sfx: Sfx) {
+  if (vibrate) buzz(BUZZ[sfx])
   if (!enabled || !ctx) return
   switch (sfx) {
     case 'flip':
