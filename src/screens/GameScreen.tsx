@@ -19,7 +19,7 @@ import { load, save } from '../lib/storage'
 import { botAct, type BotMemory } from '../ai/bot'
 import { preloadCardArt } from '../lib/art'
 import { Handoff } from './game/Handoff'
-import { ActionHint, BotThinking, ChooseOpponent, PlayArea, PlayerChip, Toggle } from './game/parts'
+import { ActionHint, BotThinking, ChooseOpponent, PlayArea, PlayerChip, Toggle, type TurnBadge } from './game/parts'
 import { RevealStage } from './game/RevealStage'
 import { Victory } from './game/Victory'
 
@@ -126,23 +126,31 @@ export function GameScreen({ initial, onExit, onRestart, onHowToPlay, onSaved }:
   }
 
   // ---------- instruction text ----------
+  // With one human (vs computer) the game talks to "you"; with several, it names whoever holds the device.
+  const soloId = humanCount === 1 ? (state.players.find((p) => !p.bot)?.id ?? null) : null
+  const solo = !!soloId
   let title = ''
   let hint = ''
+  let badge: TurnBadge | null = null
   if (state.phase === 'peek' && me) {
-    title = `${me.name}: peek at ${RULES.peekCount} cards`
+    title = solo ? `Peek at ${RULES.peekCount} of your cards` : `${me.name}: peek at ${RULES.peekCount} cards`
     hint =
       me.peekCount < RULES.peekCount
         ? `Secretly look at ${RULES.peekCount - me.peekCount} more of your cards. Remember where your high numbers are!`
         : 'Remember them! They flip back over in a moment.'
+    badge = { text: solo ? 'Your peek' : `${me.name}’s peek`, tone: 'you' }
   } else if (state.phase === 'choose-opponent') {
-    title = `${active.name}: who will you clash with?`
+    title = solo ? 'Who will you attack?' : `${active.name}: who will you attack?`
     hint = 'Pick who to battle this turn.'
+    badge = { text: solo ? 'Your turn · Attack' : `${active.name}’s turn · Attack`, tone: 'you' }
   } else if (state.phase === 'select-active') {
-    title = `${active.name}: pick a card to battle with`
-    hint = `Tap one of your face-down cards, then Lock in. ${defender?.name} picks one too, both flip, and the higher number wins the other card.`
+    title = solo ? `Pick a card to attack ${defender?.name}` : `${active.name}: pick a card to attack ${defender?.name}`
+    hint = `Tap one of your face-down cards, then Lock in. ${defender?.name} picks a card to defend. Higher number wins.`
+    badge = { text: solo ? 'Your turn · Attack' : `${active.name}’s turn · Attack`, tone: 'you' }
   } else if (state.phase === 'select-defender') {
-    title = `${defender?.name}: pick a card to battle with`
-    hint = `${active.name} chose a card to battle you. Tap one of yours, then Lock in. Both flip, and the higher number wins the other card.`
+    title = solo ? `${active.name} is attacking! Pick a card to defend` : `${defender?.name}: defend against ${active.name}!`
+    hint = `${active.name} already picked a card. Tap one of yours, then Lock in. Higher number wins.`
+    badge = { text: solo ? `${active.name} attacks · Defend` : `${defender?.name} defends`, tone: 'defend' }
   }
 
   const finishPeek = () => {
@@ -215,6 +223,7 @@ export function GameScreen({ initial, onExit, onRestart, onHowToPlay, onSaved }:
               p={p}
               active={state.phase !== 'peek' && state.phase !== 'finished' && p.id === active.id}
               defending={state.phase !== 'peek' && p.id === state.defenderId}
+              isYou={p.id === soloId}
               onClick={() => setInspect(p.id)}
             />
           ))}
@@ -226,7 +235,7 @@ export function GameScreen({ initial, onExit, onRestart, onHowToPlay, onSaved }:
         <>
           <RevealStage
             turnLabel={`Turn ${state.turn} · Everyone look!`}
-            viewerId={humanCount === 1 ? (state.players.find((p) => !p.bot)?.id ?? null) : null}
+            viewerId={soloId}
             key={state.history.length}
             view={publicView}
             onAnnounce={setAnnounce}
@@ -244,13 +253,11 @@ export function GameScreen({ initial, onExit, onRestart, onHowToPlay, onSaved }:
           seat={decider.seat}
           phase={state.phase}
           board={publicView.players.find((p) => p.id === decider.id)!}
-          against={
-            state.phase === 'select-defender'
-              ? active.name
-              : state.phase === 'select-active'
-                ? defender?.name
-                : undefined
-          }
+          against={(() => {
+            const other = state.phase === 'select-defender' ? active : state.phase === 'select-active' ? defender : null
+            if (!other) return undefined
+            return other.id === soloId ? 'you' : other.name
+          })()}
         />
       )}
 
@@ -258,6 +265,7 @@ export function GameScreen({ initial, onExit, onRestart, onHowToPlay, onSaved }:
         <ChooseOpponent
           title={title}
           hint={hint}
+          badge={badge}
           options={eligibleOpponents(state, active.id).map((o) => publicView.players.find((p) => p.id === o.id)!)}
           onChoose={(id) => dispatch({ type: 'CHOOSE_OPPONENT', playerId: active.id, opponentId: id })}
         />
@@ -267,6 +275,7 @@ export function GameScreen({ initial, onExit, onRestart, onHowToPlay, onSaved }:
         <PlayArea
           title={title}
           hint={hint}
+          badge={badge}
           me={me}
           opponent={
             state.phase === 'select-active'
