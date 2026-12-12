@@ -9,11 +9,14 @@ import '@fontsource-variable/inter'
 import './index.css'
 import App from './App'
 import { SettingsProvider } from './lib/settings'
+import { ProProvider } from './lib/pro'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <SettingsProvider>
-      <App />
+      <ProProvider>
+        <App />
+      </ProProvider>
     </SettingsProvider>
   </StrictMode>,
 )

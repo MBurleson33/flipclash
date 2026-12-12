@@ -3,9 +3,12 @@ import { useSettings } from '../lib/settings'
 import { play } from '../lib/audio'
 import { Toggle } from './game/parts'
 import { isNative } from '../lib/native'
+import { usePro } from '../lib/pro'
+import { Button } from '../components/ui'
 
 export function SettingsScreen({ onBack }: { onBack: () => void }) {
   const { settings, update } = useSettings()
+  const pro = usePro()
   return (
     <main className="min-h-dvh">
       <Backdrop />
@@ -49,6 +52,23 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
             </div>
           )}
         </section>
+
+        {pro.sellable && (
+          <section className="cut bg-ink-800/90 p-4 ring-1 ring-steel-400/20">
+            <h2 className="mb-2 font-display text-sm font-semibold tracking-widest text-steel-400 uppercase">Flip Clash Pro</h2>
+            <p className="px-1 text-steel-200">
+              {pro.isPro ? 'Pro is unlocked. Thanks for supporting Flip Clash!' : 'Hard computer, hosting online rooms, and every future Pro extra.'}
+            </p>
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              <Button variant={pro.isPro ? 'metal' : 'primary'} className="px-2 text-sm" onClick={() => pro.askPro('settings')}>
+                {pro.isPro ? 'What’s in Pro' : pro.price ? `Get Pro · ${pro.price}` : 'Get Pro'}
+              </Button>
+              <Button variant="metal" className="px-2 text-sm" onClick={() => void pro.restore()}>
+                Restore purchases
+              </Button>
+            </div>
+          </section>
+        )}
 
         <section className="cut bg-ink-800/90 p-4 ring-1 ring-steel-400/20">
           <h2 className="mb-2 font-display text-sm font-semibold tracking-widest text-steel-400 uppercase">Motion</h2>

@@ -4,6 +4,7 @@ import { load, save } from '../../lib/storage'
 import { lastRoom } from '../../online/lastRoom'
 import { normalizeCode, ROOM_CODE_LENGTH } from '../../online/protocol'
 import { createRoom, onlineAvailable } from '../../online/useRoom'
+import { usePro } from '../../lib/pro'
 
 const NAME_KEY = 'flipclash.onlineName.v1'
 
@@ -17,6 +18,7 @@ export function OnlineScreen({
   onBack: () => void
   onEnter: (code: string, name: string) => void
 }) {
+  const { isPro, askPro } = usePro()
   const [name, setName] = useState(() => load(NAME_KEY, ''))
   const [code, setCode] = useState(initialCode ?? '')
   const [busy, setBusy] = useState(false)
@@ -51,6 +53,7 @@ export function OnlineScreen({
   }
 
   const create = async () => {
+    if (!isPro) return askPro('host')
     if (!cleanName) return askForName('host')
     setBusy(true)
     setError(null)
@@ -163,7 +166,7 @@ export function OnlineScreen({
             Get a code to share. Friends join on their own phones — add computer players for any empty seats.
           </p>
           <Button className="mt-3 w-full" disabled={busy} onClick={create}>
-            {busy ? 'Creating…' : 'Create a room'}
+            {busy ? 'Creating…' : isPro ? 'Create a room' : 'Create a room · Pro'}
           </Button>
         </section>
 
