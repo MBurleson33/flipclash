@@ -8,7 +8,7 @@ export interface Settings {
   volume: number // 0..1
   intensity: 'full' | 'subtle'
   reducedMotion: boolean
-  vibration: boolean // iPhone app only
+  vibration: boolean // phone apps only
 }
 
 const DEFAULTS: Settings = { sound: false, volume: 0.6, intensity: 'full', reducedMotion: false, vibration: true }
