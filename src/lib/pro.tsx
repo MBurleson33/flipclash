@@ -1,10 +1,10 @@
-// Flip Clash Pro: a one-time In-App Purchase in the iPhone app.
+// Flip Clash Pro: a one-time In-App Purchase in the iPhone and Android apps.
 // Free: Easy and Medium computer, pass-and-play, joining online rooms.
 // Pro: Hard computer, hosting online rooms, and future extras.
 // The website stays fully free, so everything is unlocked there.
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { NativePurchases, PURCHASE_TYPE } from '@capgo/native-purchases'
-import { isNative } from './native'
+import { isAndroid, isNative, storeName } from './native'
 import { load, save } from './storage'
 import { Button, Dialog } from '../components/ui'
 
@@ -19,7 +19,7 @@ export type ProReason = 'hard' | 'host' | 'settings'
 interface ProCtx {
   /** true on the website, or once bought / restored / redeemed in the app */
   isPro: boolean
-  /** the purchase only exists in the iPhone app */
+  /** the purchase only exists in the phone apps */
   sellable: boolean
   price: string | null
   /** opens the Pro sheet; resolves true if the player ends up with Pro */
@@ -31,8 +31,14 @@ const Ctx = createContext<ProCtx | null>(null)
 
 async function ownsPro(): Promise<boolean> {
   const { purchases } = await NativePurchases.getPurchases({ productType: PURCHASE_TYPE.INAPP, onlyCurrentEntitlements: true })
-  return purchases.some((t) => t.productIdentifier === PRO_PRODUCT_ID && !t.revocationDate)
+  return purchases.some((t) => t.productIdentifier === PRO_PRODUCT_ID && !t.revocationDate && completed(t.purchaseState))
 }
+
+// Android reports "1" for a finished purchase (a pending cash payment isn't Pro yet). iOS has no state.
+const completed = (state?: string) => !isAndroid || state === undefined || state === '1'
+
+// Google Play has no in-app code screen; its redeem page opens the Play Store to enter the code.
+const PLAY_REDEEM_URL = 'https://play.google.com/redeem'
 
 const WHY: Record<ProReason, string> = {
   hard: 'The Hard computer is part of Flip Clash Pro.',
@@ -76,18 +82,22 @@ export function ProProvider({ children }: { children: ReactNode }) {
   }, [refresh])
 
   const buy = async () => {
-    if (!isNative) return setNote('Purchases only work in the iPhone app.')
+    if (!isNative) return setNote('Purchases only work in the phone app.')
     setBusy('buy')
     setNote(null)
     try {
       const t = await NativePurchases.purchaseProduct({ productIdentifier: PRO_PRODUCT_ID, productType: PURCHASE_TYPE.INAPP })
       if (t.productIdentifier === PRO_PRODUCT_ID) {
-        set(true)
-        setSheet(null)
+        if (completed(t.purchaseState)) {
+          set(true)
+          setSheet(null)
+        } else {
+          setNote('Your purchase is waiting on payment. Pro unlocks as soon as Google Play confirms it.')
+        }
       }
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e)
-      // closing Apple's sheet is not an error
+      // closing the store's sheet is not an error
       if (!/cancel/i.test(msg)) setNote('The purchase didn’t go through. Please try again in a moment.')
     } finally {
       setBusy(null)
@@ -100,16 +110,20 @@ export function ProProvider({ children }: { children: ReactNode }) {
     setNote(null)
     if (!isNative) {
       setBusy(null)
-      return setNote('Purchases only work in the iPhone app.')
+      return setNote('Purchases only work in the phone app.')
     }
     try {
       await NativePurchases.restorePurchases()
       const has = await ownsPro()
       set(has)
-      setNote(has ? 'Pro restored. Thanks for supporting Flip Clash!' : 'No Pro purchase was found for this Apple Account.')
+      setNote(
+        has
+          ? 'Pro restored. Thanks for supporting Flip Clash!'
+          : `No Pro purchase was found for this ${isAndroid ? 'Google account' : 'Apple Account'}.`,
+      )
       if (has) setTimeout(() => setSheet(null), 1200)
     } catch {
-      setNote('Couldn’t reach the App Store. Check your connection and try again.')
+      setNote(`Couldn’t reach ${storeName}. Check your connection and try again.`)
     } finally {
       setBusy(null)
     }
@@ -117,6 +131,12 @@ export function ProProvider({ children }: { children: ReactNode }) {
 
   const redeem = async () => {
     setNote(null)
+    if (isAndroid) {
+      // the app hands non-app links to Android, which opens them in the Play Store
+      window.location.href = PLAY_REDEEM_URL
+      setNote('Enter your code in Google Play, then come back here. Pro unlocks on its own (or tap Restore).')
+      return
+    }
     try {
       await NativePurchases.presentOfferCodeRedeemSheet()
       setTimeout(() => void refresh(), 1500)
@@ -154,7 +174,7 @@ export function ProProvider({ children }: { children: ReactNode }) {
               </Button>
             ) : (
               <Button variant="primary" className="w-full" disabled={busy !== null} onClick={buy}>
-                {busy === 'buy' ? 'Opening the App Store…' : price ? `Unlock Pro · ${price}` : 'Unlock Pro'}
+                {busy === 'buy' ? `Opening ${storeName}…` : price ? `Unlock Pro · ${price}` : 'Unlock Pro'}
               </Button>
             )}
             {!owned && (
@@ -192,7 +212,7 @@ export function ProProvider({ children }: { children: ReactNode }) {
           ))}
         </ul>
         <p className="mt-4 text-sm text-steel-400">
-          One-time purchase, not a subscription. Shared with your family through Family Sharing. Got a code from a Flip Clash deck? Tap Redeem code.
+          One-time purchase, not a subscription.{isAndroid ? '' : ' Shared with your family through Family Sharing.'} Got a code from a Flip Clash deck? Tap Redeem code.
         </p>
         {note && (
           <p className="mt-3 text-sm text-[#ffd75e]" role="status">

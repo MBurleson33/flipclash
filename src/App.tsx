@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { GameState } from './engine'
 import { load, remove } from './lib/storage'
+import { onBackButton } from './lib/native'
 import { HomeScreen } from './screens/HomeScreen'
 import { ModeScreen } from './screens/ModeScreen'
 import { SetupScreen } from './screens/SetupScreen'
@@ -53,6 +54,38 @@ export default function App() {
       }}
     />
   )
+  // Android back button: step back one screen, close the app from the home screen.
+  // During a game or an online room it does nothing, so a stray swipe can't end the match.
+  const backRef = useRef<() => boolean>(() => false)
+  backRef.current = () => {
+    if (askTutorial) {
+      setAskTutorial(null)
+      return true
+    }
+    switch (screen) {
+      case 'home':
+        return false
+      case 'game':
+      case 'room':
+        return true
+      case 'setup':
+      case 'online':
+        go('modes')
+        return true
+      case 'how':
+        if (howReturn) {
+          const back = howReturn
+          setHowReturn(null)
+          go(back)
+        } else go(game ? 'game' : 'home')
+        return true
+      default:
+        go('home')
+        return true
+    }
+  }
+  useEffect(() => onBackButton(() => backRef.current()), [])
+
   const playOrAsk = (target: Screen) => {
     if (tutorialAsked()) go(target)
     else setAskTutorial(target)

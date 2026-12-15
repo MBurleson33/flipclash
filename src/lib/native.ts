@@ -1,8 +1,11 @@
-// Native (iPhone app) extras. Everything here is a no-op in the browser.
+// Native (iPhone and Android app) extras. Everything here is a no-op in the browser.
 import { Capacitor } from '@capacitor/core'
 import { Haptics, ImpactStyle, NotificationType } from '@capacitor/haptics'
 
 export const isNative = Capacitor.isNativePlatform()
+export const isAndroid = Capacitor.getPlatform() === 'android'
+/** the store the app came from, for wording in messages */
+export const storeName = isAndroid ? 'Google Play' : 'the App Store'
 
 export type Buzz = 'tap' | 'flip' | 'clash' | 'win' | 'tie' | 'victory'
 
@@ -30,7 +33,7 @@ export function buzz(kind: Buzz) {
   run()?.catch(() => {})
 }
 
-/** Status bar and splash screen setup for the iPhone app. */
+/** Status bar setup for the phone apps. */
 export async function setupNative() {
   if (!isNative) return
   try {
@@ -38,5 +41,24 @@ export async function setupNative() {
     await StatusBar.setStyle({ style: Style.Dark })
   } catch {
     /* not critical */
+  }
+}
+
+/** Android's back button/gesture. Return true when handled; otherwise the app closes. */
+export function onBackButton(handler: () => boolean) {
+  if (!isAndroid) return () => {}
+  let remove = () => {}
+  let gone = false
+  void import('@capacitor/app').then(({ App }) =>
+    App.addListener('backButton', () => {
+      if (!handler()) void App.exitApp()
+    }).then((h) => {
+      remove = () => void h.remove()
+      if (gone) remove()
+    }),
+  )
+  return () => {
+    gone = true
+    remove()
   }
 }
