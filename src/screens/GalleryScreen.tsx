@@ -19,7 +19,8 @@ export function GalleryScreen({ onBack }: { onBack: () => void }) {
       <ScreenHeader title="Card gallery" onBack={onBack} />
 
       <div className="sticky top-0 z-10 bg-ink-950/80 px-4 py-3 backdrop-blur">
-        <div className="no-scrollbar flex gap-2 overflow-x-auto" role="radiogroup" aria-label="Filter by color">
+        {/* filters wrap instead of side-scrolling, so every choice is visible on a phone */}
+        <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Filter by color">
           <Chip on={color === 'all'} onClick={() => setColor('all')}>
             All colors
           </Chip>
@@ -30,9 +31,9 @@ export function GalleryScreen({ onBack }: { onBack: () => void }) {
             </Chip>
           ))}
         </div>
-        <div className="no-scrollbar mt-2 flex gap-1.5 overflow-x-auto" role="radiogroup" aria-label="Filter by number">
-          <Chip on={num === 'all'} onClick={() => setNum('all')}>
-            All #
+        <div className="mt-2 grid grid-cols-7 gap-1.5 sm:flex sm:flex-wrap" role="radiogroup" aria-label="Filter by number">
+          <Chip on={num === 'all'} onClick={() => setNum('all')} square>
+            All
           </Chip>
           {Array.from({ length: 13 }, (_, i) => i + 1).map((n) => (
             <Chip key={n} on={num === n} onClick={() => setNum(n)} square>
@@ -98,7 +99,7 @@ function Chip({
       aria-checked={on}
       onClick={onClick}
       className={`cut-sm flex min-h-10 shrink-0 items-center justify-center gap-2 font-display text-sm font-semibold tracking-wide transition ${
-        square ? 'w-10' : 'px-3'
+        square ? 'w-full sm:w-10' : 'px-3'
       } ${on ? 'bg-clash-500 text-white' : 'bg-ink-700/80 text-steel-200 ring-1 ring-inset ring-steel-400/25'}`}
     >
       {children}
