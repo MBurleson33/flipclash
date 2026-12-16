@@ -2,6 +2,7 @@ import { motion } from 'motion/react'
 import type { Screen } from '../App'
 import { Backdrop, Button, Logo } from '../components/ui'
 import { CardBox, CardFront } from '../components/CardFace'
+import { isNative } from '../lib/native'
 
 export function HomeScreen({
   hasSave,
@@ -58,6 +59,14 @@ export function HomeScreen({
       <p className="mt-8 text-center text-xs tracking-wide text-steel-500">
         Created by Beckett &amp; Archer
       </p>
+      {!isNative && (
+        <a
+          href="/get/"
+          className="mt-3 rounded-full border border-steel-500/60 bg-black/30 px-4 py-1.5 text-xs font-semibold tracking-wide text-steel-300 hover:text-white"
+        >
+          Get the iPhone app
+        </a>
+      )}
     </main>
   )
 }
