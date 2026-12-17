@@ -31,6 +31,19 @@ body,
   height: 100%;
 }
 
+/* The page scrolls inside #root rather than the window. The iPhone app turns off the web view's own
+   scrolling (so the game board never rubber-bands), and this keeps long screens like the card gallery,
+   settings and how-to-play scrollable everywhere. */
+body {
+  overflow: hidden;
+}
+#root {
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+
 body {
   margin: 0;
   background: var(--color-ink-950);
