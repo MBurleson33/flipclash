@@ -15,7 +15,7 @@ export function HomeScreen({
 }) {
   return (
     <main className="relative flex min-h-dvh flex-col items-center justify-center overflow-hidden px-6 py-10">
-      <Backdrop dim={0.35} />
+      <Backdrop dim={0.35} holiday />
 
       {/* fanned cards behind the logo */}
       <div className="pointer-events-none relative mb-2 h-40 w-72 sm:h-48" aria-hidden>
