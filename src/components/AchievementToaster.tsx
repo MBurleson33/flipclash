@@ -16,7 +16,7 @@ export function AchievementToaster() {
   }, [a])
   return (
     <div className="pointer-events-none fixed inset-x-0 top-0 z-[60] flex justify-center px-4 pt-[max(env(safe-area-inset-top),0.75rem)]">
-      <AnimatePresence>
+      <AnimatePresence mode="wait">
         {a && (
           <motion.button
             key={a.id}
@@ -25,8 +25,8 @@ export function AchievementToaster() {
             className="cut pointer-events-auto flex w-full max-w-sm items-center gap-3 bg-ink-800/95 p-3 text-left shadow-2xl ring-1 ring-amber-300/50 backdrop-blur"
             initial={{ y: -90, opacity: 0, scale: 0.9 }}
             animate={{ y: 0, opacity: 1, scale: 1 }}
-            exit={{ y: -90, opacity: 0 }}
-            transition={{ type: 'spring', stiffness: 300, damping: 24 }}
+            exit={{ y: -90, opacity: 0, transition: { duration: 0.25, ease: 'easeIn' } }}
+            transition={{ type: 'spring', stiffness: 300, damping: 24, delay: 0.15 }}
           >
             <div className="w-14 shrink-0">
               <Badge a={a} earned />
