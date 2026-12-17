@@ -47,7 +47,7 @@ export function RoomScreen({ code, name, onExit }: { code: string; name: string;
     <>
       {!room ? (
         <main className="grid min-h-dvh place-items-center">
-          <Backdrop />
+          <Backdrop holiday />
           <p className="font-display tracking-widest text-steel-300 uppercase">
             {conn === 'reconnecting' ? 'Can’t reach the server — retrying…' : 'Joining room…'}
           </p>
@@ -107,7 +107,7 @@ function Lobby({ room, send, onLeave }: { room: RoomSnapshot; send: ReturnType<t
 
   return (
     <main className="min-h-dvh pb-10">
-      <Backdrop />
+      <Backdrop holiday />
       <ScreenHeader title="Game room" onBack={onLeave} />
       <div className="mx-auto max-w-md p-4">
         <div className="cut bg-gradient-to-b from-ink-700/95 to-ink-900/95 p-5 text-center ring-1 ring-steel-400/25">

@@ -16,7 +16,7 @@ export function SettingsScreen({ onBack, onCardBacks }: { onBack: () => void; on
   const appVersion = useAppVersion()
   return (
     <main className="min-h-dvh">
-      <Backdrop />
+      <Backdrop holiday />
       <ScreenHeader title="Settings" onBack={onBack} />
       <div className="mx-auto flex max-w-md flex-col gap-4 p-4">
         <section className="cut bg-ink-800/90 p-4 ring-1 ring-steel-400/20">

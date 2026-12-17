@@ -69,7 +69,7 @@ export function OnlineScreen({
   if (!onlineAvailable) {
     return (
       <main className="min-h-dvh">
-        <Backdrop />
+        <Backdrop holiday />
         <ScreenHeader title="Online" onBack={onBack} />
         <p className="mx-auto max-w-md p-4 text-steel-300">
           Online play isn’t switched on for this copy of the game yet. It needs the room server address
@@ -81,7 +81,7 @@ export function OnlineScreen({
 
   return (
     <main className="min-h-dvh">
-      <Backdrop />
+      <Backdrop holiday />
       <ScreenHeader title="Online" onBack={onBack} />
       <div className="mx-auto flex max-w-md flex-col gap-5 p-4">
         <label
