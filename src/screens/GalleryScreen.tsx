@@ -6,6 +6,8 @@ import { CardBack, CardBox, CardFront, cardLabel, COLOR_HEX, COLOR_LABEL } from 
 import { hasAnyCardArt } from '../lib/art'
 import { CardBackPicker } from '../components/CardBackPicker'
 import { StatsPanel } from '../components/StatsPanel'
+import { getStats, updateStats } from '../lib/stats'
+import { checkAchievements } from '../lib/achievements'
 
 export type CollectionTab = 'cards' | 'backs' | 'stats'
 
@@ -95,7 +97,19 @@ export function GalleryScreen({ onBack, initialTab = 'cards' }: { onBack: () => 
           </GalleryItem>
         )}
         {shown.map((c) => (
-          <GalleryItem key={c.id} label={cardLabel(c)} onClick={() => setOpen(c)}>
+          <GalleryItem
+            key={c.id}
+            label={cardLabel(c)}
+            onClick={() => {
+              setOpen(c)
+              if (!getStats().opened.includes(c.id)) {
+                updateStats((x) => {
+                  x.opened = [...x.opened, c.id]
+                })
+                checkAchievements()
+              }
+            }}
+          >
             <CardFront card={c} lazy />
           </GalleryItem>
         ))}

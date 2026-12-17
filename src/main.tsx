@@ -9,6 +9,7 @@ import '@fontsource/chakra-petch/700-italic.css'
 import '@fontsource-variable/inter'
 import './index.css'
 import App from './App'
+import { AchievementToaster } from './components/AchievementToaster'
 import { SettingsProvider } from './lib/settings'
 import { ProProvider } from './lib/pro'
 
@@ -17,6 +18,7 @@ createRoot(document.getElementById('root')!).render(
     <SettingsProvider>
       <ProProvider>
         <App />
+        <AchievementToaster />
       </ProProvider>
     </SettingsProvider>
   </StrictMode>,

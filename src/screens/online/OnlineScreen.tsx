@@ -4,6 +4,8 @@ import { load, save } from '../../lib/storage'
 import { lastRoom } from '../../online/lastRoom'
 import { normalizeCode, ROOM_CODE_LENGTH } from '../../online/protocol'
 import { createRoom, onlineAvailable } from '../../online/useRoom'
+import { updateStats } from '../../lib/stats'
+import { checkAchievements } from '../../lib/achievements'
 import { usePro } from '../../lib/pro'
 
 const NAME_KEY = 'flipclash.onlineName.v1'
@@ -58,7 +60,12 @@ export function OnlineScreen({
     setBusy(true)
     setError(null)
     try {
-      go(await createRoom())
+      const code = await createRoom()
+      updateStats((x) => {
+        x.hosted++
+      })
+      checkAchievements()
+      go(code)
     } catch {
       setError('Couldn’t reach the game server. Check your connection and try again.')
     } finally {

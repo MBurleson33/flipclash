@@ -20,6 +20,12 @@ export interface Stats {
   fastestWin: number | null
   /** last few games already counted (so a resumed or re-shown game never counts twice) */
   seen: string[]
+  /** online rooms this device created */
+  hosted: number
+  /** card ids opened in the gallery (for Deck Explorer) */
+  opened: string[]
+  /** achievement id -> when it was earned (ms) */
+  achievements: Record<string, number>
 }
 
 const KEY = 'flipclash.stats.v1'
@@ -33,6 +39,9 @@ const fresh = (): Stats => ({
   captured: 0,
   fastestWin: null,
   seen: [],
+  hosted: 0,
+  opened: [],
+  achievements: {},
 })
 
 let current: Stats = { ...fresh(), ...load<Partial<Stats>>(KEY, {}) }
@@ -42,6 +51,17 @@ function commit(next: Stats) {
   current = next
   save(KEY, next)
   listeners.forEach((l) => l())
+}
+
+export function getStats() {
+  return current
+}
+
+/** Apply a change and save it (used by achievements, hosting and the gallery). */
+export function updateStats(change: (s: Stats) => void) {
+  const s: Stats = structuredClone(current)
+  change(s)
+  commit(s)
 }
 
 export function useStats(): Stats {
@@ -64,7 +84,7 @@ export function recordGame(
     | { kind: 'passplay' }
     | { kind: 'online'; won: boolean; captured: number },
 ) {
-  if (current.seen.includes(gameKey)) return
+  if (current.seen.includes(gameKey)) return false
   const s: Stats = structuredClone(current)
   s.seen = [...s.seen, gameKey].slice(-30)
   if (g.kind === 'computer') {
@@ -84,6 +104,7 @@ export function recordGame(
     s.captured += g.captured
   }
   commit(s)
+  return true
 }
 
 /** The toughest computer level in a game. */
