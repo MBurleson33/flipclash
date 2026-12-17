@@ -14,7 +14,7 @@ const CACHE_KEY = 'flipclash.pro.v1' // remembered so Pro still works offline
 const PREVIEW = import.meta.env.VITE_PRO_PREVIEW === '1'
 const SELLABLE = isNative || PREVIEW
 
-export type ProReason = 'hard' | 'host' | 'settings' | 'beatMedium'
+export type ProReason = 'hard' | 'host' | 'settings' | 'beatMedium' | 'cardBack'
 
 interface ProCtx {
   /** true on the website, or once bought / restored / redeemed in the app */
@@ -46,6 +46,7 @@ const WHY: Record<ProReason, string> = {
   hard: 'The Hard computer is part of Flip Clash Pro.',
   host: 'Hosting online rooms is part of Flip Clash Pro. Friends can join your room for free.',
   settings: '',
+  cardBack: 'The Lightning Storm card back is part of Flip Clash Pro.',
   beatMedium: 'You beat the Medium computer! Ready for a real challenge? The Hard computer counts cards and plays to win.',
 }
 
@@ -213,6 +214,7 @@ export function ProProvider({ children }: { children: ReactNode }) {
           {[
             ['Hard computer', 'Counts cards and plays to win'],
             ['Host online rooms', 'Everyone on their own phone. Friends join free'],
+            ['Lightning Storm card back', 'A new look for your deck, picked in Settings'],
             ['Every future Pro extra', 'New features as we add them'],
           ].map(([a, b]) => (
             <li key={a} className="flex gap-3">

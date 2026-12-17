@@ -9,9 +9,12 @@ export interface Settings {
   intensity: 'full' | 'subtle'
   reducedMotion: boolean
   vibration: boolean // phone apps only
+  cardBack: CardBackId
 }
 
-const DEFAULTS: Settings = { sound: false, volume: 0.6, intensity: 'full', reducedMotion: false, vibration: true }
+export type CardBackId = 'classic' | 'storm'
+
+const DEFAULTS: Settings = { sound: false, volume: 0.6, intensity: 'full', reducedMotion: false, vibration: true, cardBack: 'classic' }
 const KEY = 'flipclash.settings.v1'
 
 interface Ctx {
