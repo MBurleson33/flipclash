@@ -5,6 +5,7 @@ import { Toggle } from './game/parts'
 import { isNative } from '../lib/native'
 import { usePro } from '../lib/pro'
 import { Button } from '../components/ui'
+import { CARD_BACKS } from '../components/CardFace'
 
 export function SettingsScreen({ onBack }: { onBack: () => void }) {
   const { settings, update } = useSettings()
@@ -69,6 +70,38 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
             </div>
           </section>
         )}
+
+        <section className="cut bg-ink-800/90 p-4 ring-1 ring-steel-400/20">
+          <h2 className="mb-3 font-display text-sm font-semibold tracking-widest text-steel-400 uppercase">Card back</h2>
+          <div className="grid grid-cols-2 gap-3" role="radiogroup" aria-label="Card back">
+            {CARD_BACKS.filter((b) => b.art).map((b) => {
+              const locked = b.pro && !pro.isPro
+              const on = settings.cardBack === b.id && !locked
+              return (
+                <button
+                  key={b.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={on}
+                  onClick={() => (locked ? pro.askPro('cardBack') : update({ cardBack: b.id }))}
+                  className={`cut-sm flex flex-col items-center gap-2 p-2 transition ${
+                    on ? 'bg-clash-500/20 ring-2 ring-clash-500' : 'bg-ink-700 ring-1 ring-steel-400/20'
+                  }`}
+                >
+                  <span className="relative block w-full max-w-[7.5rem]">
+                    <img src={b.art} alt="" draggable={false} className="card-shape aspect-[5/7] w-full object-cover" />
+                    {locked && (
+                      <span className="absolute top-1 right-1 rounded bg-clash-500 px-1.5 py-0.5 font-display text-[10px] font-bold tracking-wider text-white">
+                        PRO
+                      </span>
+                    )}
+                  </span>
+                  <span className={`font-display text-sm font-semibold ${on ? 'text-white' : 'text-steel-200'}`}>{b.name}</span>
+                </button>
+              )
+            })}
+          </div>
+        </section>
 
         <section className="cut bg-ink-800/90 p-4 ring-1 ring-steel-400/20">
           <h2 className="mb-2 font-display text-sm font-semibold tracking-widest text-steel-400 uppercase">Motion</h2>

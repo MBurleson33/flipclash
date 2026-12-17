@@ -14,7 +14,7 @@ const CACHE_KEY = 'flipclash.pro.v1' // remembered so Pro still works offline
 const PREVIEW = import.meta.env.VITE_PRO_PREVIEW === '1'
 const SELLABLE = isNative || PREVIEW
 
-export type ProReason = 'hard' | 'host' | 'settings'
+export type ProReason = 'hard' | 'host' | 'settings' | 'beatMedium' | 'cardBack'
 
 interface ProCtx {
   /** true on the website, or once bought / restored / redeemed in the app */
@@ -24,6 +24,8 @@ interface ProCtx {
   price: string | null
   /** opens the Pro sheet; resolves true if the player ends up with Pro */
   askPro: (reason: ProReason) => void
+  /** after a win against Medium: offers Pro if it hasn't been offered in the last 30 days */
+  maybeOfferPro: () => void
   restore: () => Promise<void>
 }
 
@@ -44,7 +46,13 @@ const WHY: Record<ProReason, string> = {
   hard: 'The Hard computer is part of Flip Clash Pro.',
   host: 'Hosting online rooms is part of Flip Clash Pro. Friends can join your room for free.',
   settings: '',
+  cardBack: 'The Lightning Storm card back is part of Flip Clash Pro.',
+  beatMedium: 'You beat the Medium computer! Ready for a real challenge? The Hard computer counts cards and plays to win.',
 }
+
+// The friendly "you beat Medium" offer shows at most once every 30 days, and never to Pro owners.
+const OFFER_KEY = 'flipclash.proOffer.v1'
+const OFFER_EVERY_MS = 30 * 24 * 60 * 60 * 1000
 
 export function ProProvider({ children }: { children: ReactNode }) {
   const [owned, setOwned] = useState<boolean>(() => (PREVIEW ? false : isNative ? load(CACHE_KEY, false) : true))
@@ -154,6 +162,14 @@ export function ProProvider({ children }: { children: ReactNode }) {
         setNote(null)
         setSheet(reason)
       },
+      maybeOfferPro: () => {
+        if (owned || !SELLABLE) return
+        const last = load<number>(OFFER_KEY, 0)
+        if (Date.now() - last < OFFER_EVERY_MS) return
+        save(OFFER_KEY, Date.now())
+        setNote(null)
+        setSheet('beatMedium')
+      },
       restore,
     }),
     [owned, price, restore],
@@ -164,7 +180,7 @@ export function ProProvider({ children }: { children: ReactNode }) {
       {children}
       <Dialog
         open={sheet !== null}
-        title="Flip Clash Pro"
+        title={sheet === 'beatMedium' && !owned ? 'Ready for Hard?' : 'Flip Clash Pro'}
         onClose={() => busy === null && setSheet(null)}
         actions={
           <div className="flex w-full flex-col gap-2">
@@ -198,6 +214,7 @@ export function ProProvider({ children }: { children: ReactNode }) {
           {[
             ['Hard computer', 'Counts cards and plays to win'],
             ['Host online rooms', 'Everyone on their own phone. Friends join free'],
+            ['Lightning Storm card back', 'A new look for your deck, picked in Settings'],
             ['Every future Pro extra', 'New features as we add them'],
           ].map(([a, b]) => (
             <li key={a} className="flex gap-3">

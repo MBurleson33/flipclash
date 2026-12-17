@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import type { Card, CardColor } from '../engine'
 import { artFor } from '../lib/art'
+import { useSettings, type CardBackId } from '../lib/settings'
+import { usePro } from '../lib/pro'
 
 export const COLOR_HEX: Record<CardColor, string> = {
   red: '#e8231a',
@@ -22,10 +24,22 @@ export function cardLabel(card: Card) {
   return `${COLOR_LABEL[card.color]} ${card.number}`
 }
 
-const backArt = artFor('card-back')
+export const CARD_BACKS: { id: CardBackId; name: string; art: string | undefined; pro: boolean }[] = [
+  { id: 'classic', name: 'Classic', art: artFor('card-back'), pro: false },
+  { id: 'storm', name: 'Lightning Storm', art: artFor('card-back-storm'), pro: true },
+]
+
+/** The card back the player picked in Settings (Pro backs fall back to Classic without Pro). */
+export function useCardBackArt(): string | undefined {
+  const { settings } = useSettings()
+  const { isPro } = usePro()
+  const chosen = CARD_BACKS.find((b) => b.id === settings.cardBack)
+  return (chosen && (!chosen.pro || isPro) ? chosen.art : undefined) ?? CARD_BACKS[0].art
+}
 
 /** Official card back (falls back to a drawn back if the file is missing). */
 export function CardBack({ className = '' }: { className?: string }) {
+  const backArt = useCardBackArt()
   if (backArt) {
     return (
       <div className={`card-shape relative h-full w-full overflow-hidden bg-ink-900 ${className}`}>

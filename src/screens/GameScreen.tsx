@@ -22,6 +22,7 @@ import { Handoff } from './game/Handoff'
 import { ActionHint, BotThinking, ChooseOpponent, PlayArea, PlayerChip, Toggle, type TurnBadge } from './game/parts'
 import { RevealStage } from './game/RevealStage'
 import { Victory } from './game/Victory'
+import { usePro } from '../lib/pro'
 
 export const SAVE_KEY = 'flipclash.game.v1'
 const PEEK_SECONDS = 5
@@ -128,6 +129,21 @@ export function GameScreen({ initial, onExit, onRestart, onHowToPlay, onSaved }:
   // ---------- instruction text ----------
   // With one human (vs computer) the game talks to "you"; with several, it names whoever holds the device.
   const soloId = humanCount === 1 ? (state.players.find((p) => !p.bot)?.id ?? null) : null
+
+  // A gentle Pro offer: only after the one human player beats a Medium computer on their own,
+  // a few seconds into the victory screen, at most once a month (pro.tsx decides the timing).
+  const { maybeOfferPro } = usePro()
+  const beatMedium =
+    state.phase === 'finished' &&
+    !!soloId &&
+    state.result?.winnerIds.length === 1 &&
+    state.result.winnerIds[0] === soloId &&
+    state.players.some((p) => p.bot === 'medium')
+  useEffect(() => {
+    if (!beatMedium) return
+    const t = window.setTimeout(maybeOfferPro, 2800)
+    return () => window.clearTimeout(t)
+  }, [beatMedium, maybeOfferPro])
   const solo = !!soloId
   let title = ''
   let hint = ''
