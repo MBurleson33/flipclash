@@ -10,11 +10,13 @@ export interface Settings {
   reducedMotion: boolean
   vibration: boolean // phone apps only
   cardBack: CardBackId
+  /** card backs won by beating the computer (kept on this device) */
+  earned: CardBackId[]
 }
 
-export type CardBackId = 'classic' | 'storm' | 'winter'
+export type CardBackId = 'classic' | 'storm' | 'winter' | 'circuit' | 'nebula' | 'obsidian'
 
-const DEFAULTS: Settings = { sound: false, volume: 0.6, intensity: 'full', reducedMotion: false, vibration: true, cardBack: 'classic' }
+const DEFAULTS: Settings = { sound: false, volume: 0.6, intensity: 'full', reducedMotion: false, vibration: true, cardBack: 'classic', earned: [] }
 const KEY = 'flipclash.settings.v1'
 
 interface Ctx {

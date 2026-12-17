@@ -19,6 +19,9 @@ import {
   type ServerMessage,
 } from '../../src/online/protocol'
 
+// card backs players can show online (must match src/components/CardFace.tsx)
+const CARD_BACK_IDS = new Set(['classic', 'storm', 'winter', 'circuit', 'nebula', 'obsidian'])
+
 interface Member {
   token: string
   name: string
@@ -118,7 +121,7 @@ export class Room extends DurableObject {
     if (msg.t === 'hello') {
       const token = String(msg.token ?? '').slice(0, 64)
       const name = cleanName(msg.name)
-      const back = msg.back === 'storm' || msg.back === 'winter' ? msg.back : 'classic' // card back shown to everyone else
+      const back = typeof msg.back === 'string' && CARD_BACK_IDS.has(msg.back) ? msg.back : 'classic' // card back shown to everyone else
       if (!token) return
       let member = data.members.find((m) => m.token === token)
       if (!member) {

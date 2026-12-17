@@ -23,6 +23,7 @@ import { ActionHint, BotThinking, ChooseOpponent, PlayArea, PlayerChip, Toggle, 
 import { RevealStage } from './game/RevealStage'
 import { Victory } from './game/Victory'
 import { usePro } from '../lib/pro'
+import { CARD_BACKS, LEVEL_LABEL, type CardBackInfo } from '../components/CardFace'
 
 export const SAVE_KEY = 'flipclash.game.v1'
 const PEEK_SECONDS = 5
@@ -139,9 +140,26 @@ export function GameScreen({ initial, onExit, onRestart, onHowToPlay, onSaved }:
     state.result?.winnerIds.length === 1 &&
     state.result.winnerIds[0] === soloId &&
     state.players.some((p) => p.bot === 'medium')
+  // Reward card backs: beating a computer level for the first time wins that level's back.
+  const soloWon =
+    state.phase === 'finished' && !!soloId && state.result?.winnerIds.length === 1 && state.result.winnerIds[0] === soloId
+  const [newBack, setNewBack] = useState<CardBackInfo | null>(null)
+  const earnedThisGame = useRef(false)
+  useEffect(() => {
+    if (!soloWon || earnedThisGame.current) return
+    const levels = new Set(state.players.map((p) => p.bot).filter(Boolean))
+    const won = CARD_BACKS.filter((b) => b.earn && b.art && levels.has(b.earn) && !settings.earned.includes(b.id))
+    if (!won.length) return
+    earnedThisGame.current = true
+    update({ earned: [...settings.earned, ...won.map((b) => b.id)] })
+    const t = window.setTimeout(() => setNewBack(won[won.length - 1]), 1800)
+    return () => window.clearTimeout(t)
+  }, [soloWon]) // eslint-disable-line react-hooks/exhaustive-deps
+
   useEffect(() => {
     if (!beatMedium) return
-    const t = window.setTimeout(maybeOfferPro, 2800)
+    // a new card back is celebration enough: no Pro offer after that game
+    const t = window.setTimeout(() => !earnedThisGame.current && maybeOfferPro(), 2800)
     return () => window.clearTimeout(t)
   }, [beatMedium, maybeOfferPro])
   const solo = !!soloId
@@ -361,6 +379,47 @@ export function GameScreen({ initial, onExit, onRestart, onHowToPlay, onSaved }:
         )}
       </AnimatePresence>
 
+      <Dialog
+        open={!!newBack}
+        title="New card back!"
+        onClose={() => setNewBack(null)}
+        actions={
+          <div className="flex w-full flex-col gap-2">
+            <Button
+              variant="primary"
+              className="w-full"
+              onClick={() => {
+                if (newBack) update({ cardBack: newBack.id })
+                setNewBack(null)
+              }}
+            >
+              Use it now
+            </Button>
+            <Button variant="ghost" className="w-full" onClick={() => setNewBack(null)}>
+              Nice!
+            </Button>
+          </div>
+        }
+      >
+        {newBack && (
+          <div className="flex flex-col items-center gap-3 text-center">
+            <motion.img
+              src={newBack.art}
+              alt=""
+              draggable={false}
+              className="card-shape aspect-[5/7] w-36 object-cover shadow-[0_0_40px_rgba(245,183,10,0.35)]"
+              initial={{ rotateY: 180, scale: 0.6 }}
+              animate={{ rotateY: 0, scale: 1 }}
+              transition={{ duration: 0.6 * speed }}
+            />
+            <p className="text-steel-100">
+              You beat the {newBack.earn ? LEVEL_LABEL[newBack.earn] : ''} computer and won the{' '}
+              <span className="font-display font-semibold text-white">{newBack.name}</span> card back!
+            </p>
+            <p className="text-sm text-steel-400">Find it any time in Collection → Card backs.</p>
+          </div>
+        )}
+      </Dialog>
       {state.phase === 'finished' && (
         <Victory view={publicView} viewerId={soloId} onPlayAgain={restart} onMenu={() => onExit(false)} />
       )}

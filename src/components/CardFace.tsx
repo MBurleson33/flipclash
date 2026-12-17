@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, type ReactNode } from 'react'
-import type { Card, CardColor } from '../engine'
+import type { Card, CardColor, Difficulty } from '../engine'
 import { artFor } from '../lib/art'
 import { useSettings, type CardBackId } from '../lib/settings'
 import { usePro } from '../lib/pro'
@@ -24,31 +24,59 @@ export function cardLabel(card: Card) {
   return `${COLOR_LABEL[card.color]} ${card.number}`
 }
 
-export const CARD_BACKS: { id: CardBackId; name: string; art: string | undefined; pro: boolean }[] = [
+export interface CardBackInfo {
+  id: CardBackId
+  name: string
+  art: string | undefined
+  /** unlocked with Flip Clash Pro */
+  pro: boolean
+  /** unlocked by winning a game against a computer of this level */
+  earn?: Difficulty
+}
+
+export const CARD_BACKS: CardBackInfo[] = [
   { id: 'classic', name: 'Classic', art: artFor('card-back'), pro: false },
+  { id: 'circuit', name: 'Blue Circuit', art: artFor('card-back-circuit'), pro: false, earn: 'easy' },
+  { id: 'nebula', name: 'Rival Nebula', art: artFor('card-back-nebula'), pro: false, earn: 'medium' },
+  { id: 'obsidian', name: 'Obsidian Gold', art: artFor('card-back-obsidian'), pro: false, earn: 'hard' },
   { id: 'storm', name: 'Lightning Storm', art: artFor('card-back-storm'), pro: true },
   { id: 'winter', name: 'Winter Lights', art: artFor('card-back-winter'), pro: true },
 ]
 
+export const LEVEL_LABEL: Record<Difficulty, string> = { easy: 'Easy', medium: 'Medium', hard: 'Hard' }
+
+/** Can this device use this back right now? */
+export function useBackUnlocked() {
+  const { settings } = useSettings()
+  const { isPro } = usePro()
+  return (b: CardBackInfo) => (b.pro ? isPro : b.earn ? settings.earned.includes(b.id) : true)
+}
+
 const artOf = (id: string | null | undefined) => CARD_BACKS.find((b) => b.id === id)?.art
+
+/** A computer player's back: the reward back for its level, or Classic / Lightning Storm if that's yours. */
+function botBack(level: Difficulty, mine: CardBackId): CardBackId {
+  const reward = CARD_BACKS.find((b) => b.earn === level && b.art)?.id
+  if (reward && reward !== mine) return reward
+  return mine === 'classic' ? 'storm' : 'classic'
+}
 
 /** The back this device uses: the one picked in Settings (Pro backs need Pro, otherwise Classic). */
 export function useMyCardBack(): CardBackId {
   const { settings } = useSettings()
-  const { isPro } = usePro()
+  const unlocked = useBackUnlocked()
   const chosen = CARD_BACKS.find((b) => b.id === settings.cardBack)
-  return chosen && chosen.art && (!chosen.pro || isPro) ? chosen.id : 'classic'
+  return chosen && chosen.art && unlocked(chosen) ? chosen.id : 'classic'
 }
 
 // Each board shows its owner's back: online players show the back they picked,
-// computer players show the other back from yours (so their board is easy to tell apart),
+// computer players show their level's reward back (beat them to win it!), never the same as yours,
 // and players sharing this device use its setting.
 const BackContext = createContext<string | null>(null)
 
 export function PlayerBack({ player, children }: { player: { bot: unknown; back?: string }; children: ReactNode }) {
   const mine = useMyCardBack()
-  const other = CARD_BACKS.find((b) => b.id !== mine && b.art)?.id ?? mine
-  const id = player.bot ? other : player.back && artOf(player.back) ? player.back : mine
+  const id = player.bot ? botBack(player.bot as Difficulty, mine) : player.back && artOf(player.back) ? player.back : mine
   return <BackContext.Provider value={id}>{children}</BackContext.Provider>
 }
 
