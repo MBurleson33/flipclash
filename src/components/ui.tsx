@@ -142,12 +142,21 @@ export function Logo({ className = '' }: { className?: string }) {
 
 // ---------- Screen chrome ----------
 const bgArt = artFor('background')
-export function Backdrop({ dim = 0.55 }: { dim?: number }) {
+const holidayArt = artFor('holiday-background')
+
+/** Dec 1 – Jan 6 (local date): the home menu switches to the winter northern-lights scene. */
+export function isHolidaySeason(d = new Date()) {
+  const m = d.getMonth()
+  return m === 11 || (m === 0 && d.getDate() <= 6)
+}
+
+export function Backdrop({ dim = 0.55, holiday = false }: { dim?: number; holiday?: boolean }) {
+  const art = holiday && holidayArt && isHolidaySeason() ? holidayArt : bgArt
   return (
     <div className="playmat pointer-events-none fixed inset-0 -z-10" aria-hidden>
-      {bgArt && (
+      {art && (
         <>
-          <img src={bgArt} alt="" className="h-full w-full object-cover" />
+          <img src={art} alt="" className={`h-full w-full object-cover ${art === holidayArt ? 'object-[50%_35%]' : ''}`} />
           <div className="absolute inset-0" style={{ background: `rgba(7,8,10,${dim})` }} />
         </>
       )}
