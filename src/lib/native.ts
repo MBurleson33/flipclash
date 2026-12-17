@@ -1,5 +1,6 @@
 // Native (iPhone and Android app) extras. Everything here is a no-op in the browser.
 import { Capacitor } from '@capacitor/core'
+import { useEffect, useState } from 'react'
 import { Haptics, ImpactStyle, NotificationType } from '@capacitor/haptics'
 
 export const isNative = Capacitor.isNativePlatform()
@@ -61,4 +62,14 @@ export function onBackButton(handler: () => boolean) {
     gone = true
     remove()
   }
+}
+
+/** The store version of the phone app (e.g. "1.0.2"), or null on the website. */
+export function useAppVersion(): string | null {
+  const [v, setV] = useState<string | null>(null)
+  useEffect(() => {
+    if (!isNative) return
+    void import('@capacitor/app').then(({ App }) => App.getInfo().then((i) => setV(i.version)).catch(() => {}))
+  }, [])
+  return v
 }

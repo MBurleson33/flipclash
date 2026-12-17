@@ -118,7 +118,7 @@ export class Room extends DurableObject {
     if (msg.t === 'hello') {
       const token = String(msg.token ?? '').slice(0, 64)
       const name = cleanName(msg.name)
-      const back = msg.back === 'storm' ? 'storm' : 'classic' // card back shown to everyone else
+      const back = msg.back === 'storm' || msg.back === 'winter' ? msg.back : 'classic' // card back shown to everyone else
       if (!token) return
       let member = data.members.find((m) => m.token === token)
       if (!member) {

@@ -12,7 +12,7 @@ export interface Settings {
   cardBack: CardBackId
 }
 
-export type CardBackId = 'classic' | 'storm'
+export type CardBackId = 'classic' | 'storm' | 'winter'
 
 const DEFAULTS: Settings = { sound: false, volume: 0.6, intensity: 'full', reducedMotion: false, vibration: true, cardBack: 'classic' }
 const KEY = 'flipclash.settings.v1'

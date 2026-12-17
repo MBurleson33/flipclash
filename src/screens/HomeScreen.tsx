@@ -53,7 +53,7 @@ export function HomeScreen({
           Play game
         </Button>
         <Button onClick={() => onNav('how')}>How to play</Button>
-        <Button onClick={() => onNav('gallery')}>Card gallery</Button>
+        <Button onClick={() => onNav('gallery')}>Collection</Button>
         <Button onClick={() => onNav('settings')}>Settings</Button>
       </nav>
       <p className="mt-8 text-center text-xs tracking-wide text-steel-500">

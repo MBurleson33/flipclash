@@ -5,11 +5,15 @@ import { Toggle } from './game/parts'
 import { isNative } from '../lib/native'
 import { usePro } from '../lib/pro'
 import { Button } from '../components/ui'
-import { CARD_BACKS } from '../components/CardFace'
+import { CARD_BACKS, useMyCardBack } from '../components/CardFace'
+import { useAppVersion } from '../lib/native'
 
-export function SettingsScreen({ onBack }: { onBack: () => void }) {
+export function SettingsScreen({ onBack, onCardBacks }: { onBack: () => void; onCardBacks: () => void }) {
   const { settings, update } = useSettings()
   const pro = usePro()
+  const myBack = useMyCardBack()
+  const currentBack = CARD_BACKS.find((b) => b.id === myBack)
+  const appVersion = useAppVersion()
   return (
     <main className="min-h-dvh">
       <Backdrop />
@@ -73,34 +77,18 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
 
         <section className="cut bg-ink-800/90 p-4 ring-1 ring-steel-400/20">
           <h2 className="mb-3 font-display text-sm font-semibold tracking-widest text-steel-400 uppercase">Card back</h2>
-          <div className="grid grid-cols-2 gap-3" role="radiogroup" aria-label="Card back">
-            {CARD_BACKS.filter((b) => b.art).map((b) => {
-              const locked = b.pro && !pro.isPro
-              const on = settings.cardBack === b.id && !locked
-              return (
-                <button
-                  key={b.id}
-                  type="button"
-                  role="radio"
-                  aria-checked={on}
-                  onClick={() => (locked ? pro.askPro('cardBack') : update({ cardBack: b.id }))}
-                  className={`cut-sm flex flex-col items-center gap-2 p-2 transition ${
-                    on ? 'bg-clash-500/20 ring-2 ring-clash-500' : 'bg-ink-700 ring-1 ring-steel-400/20'
-                  }`}
-                >
-                  <span className="relative block w-full max-w-[7.5rem]">
-                    <img src={b.art} alt="" draggable={false} className="card-shape aspect-[5/7] w-full object-cover" />
-                    {locked && (
-                      <span className="absolute top-1 right-1 rounded bg-clash-500 px-1.5 py-0.5 font-display text-[10px] font-bold tracking-wider text-white">
-                        PRO
-                      </span>
-                    )}
-                  </span>
-                  <span className={`font-display text-sm font-semibold ${on ? 'text-white' : 'text-steel-200'}`}>{b.name}</span>
-                </button>
-              )
-            })}
-          </div>
+          <button type="button" onClick={onCardBacks} className="flex w-full items-center gap-4 text-left">
+            {currentBack?.art && (
+              <img src={currentBack.art} alt="" draggable={false} className="card-shape aspect-[5/7] w-14 object-cover" />
+            )}
+            <span className="flex-1">
+              <span className="block font-display font-semibold text-white">{currentBack?.name ?? 'Classic'}</span>
+              <span className="block text-sm text-steel-300">Change it in Collection</span>
+            </span>
+            <span className="font-display text-xl text-steel-300" aria-hidden>
+              ›
+            </span>
+          </button>
         </section>
 
         <section className="cut bg-ink-800/90 p-4 ring-1 ring-steel-400/20">
@@ -126,6 +114,10 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
         </section>
 
         <p className="px-1 text-sm text-steel-400">Restart game and Main menu are in the pause menu (☰) during a game.</p>
+        <p className="px-1 text-center text-xs text-steel-500">
+          Flip Clash {appVersion ?? ''}
+          {appVersion ? ' · ' : ''}update {__BUILD_ID__.slice(0, 7)}
+        </p>
       </div>
     </main>
   )
