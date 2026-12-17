@@ -32,6 +32,8 @@ export interface Player {
   id: string
   name: string
   bot: Difficulty | null // null = human
+  /** card back this player picked (online play); local players use the device setting */
+  back?: string
   seat: number // 0..3, also drives the color-independent marker
   board: Record<Position, Slot>
   prizes: string[] // captured card ids, max 4
@@ -106,4 +108,5 @@ export type ActionResult =
 export interface PlayerSetup {
   name: string
   bot?: Difficulty | null
+  back?: string
 }

@@ -1,3 +1,4 @@
+import { useMyCardBack } from '../../components/CardFace'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { RULES, type Action, type Position } from '../../engine'
@@ -16,7 +17,8 @@ import { ActionHint, BoardArea, BottomBar, ChooseOpponent, Instructions, PlayAre
 const PEEK_SECONDS = 5
 
 export function RoomScreen({ code, name, onExit }: { code: string; name: string; onExit: (message?: string) => void }) {
-  const { room, conn, error, fatal, send, clearError } = useRoom(code, name)
+  const myBack = useMyCardBack()
+  const { room, conn, error, fatal, send, clearError } = useRoom(code, name, myBack)
 
   useEffect(() => {
     lastRoom.set(code, name)

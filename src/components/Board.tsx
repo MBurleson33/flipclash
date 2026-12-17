@@ -1,7 +1,7 @@
 import { motion } from 'motion/react'
 import type { Position } from '../engine'
 import type { PlayerView, SlotView } from '../engine/view'
-import { CardBox, CardFront, cardLabel } from './CardFace'
+import { CardBox, CardFront, cardLabel, PlayerBack } from './CardFace'
 import { FlipCard } from './FlipCard'
 import { SEAT_STYLE } from './ui'
 import { Sparks } from './Effects'
@@ -41,7 +41,15 @@ interface Props {
   owner?: 'you' | 'name' | null
 }
 
-export function Board({
+export function Board(props: Props) {
+  return (
+    <PlayerBack player={props.player}>
+      <BoardInner {...props} />
+    </PlayerBack>
+  )
+}
+
+function BoardInner({
   player,
   canSelect,
   onSelect,

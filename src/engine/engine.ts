@@ -36,6 +36,7 @@ export function createGame(setups: PlayerSetup[], seed: number, opts: { simultan
       id: `p${seat + 1}`,
       name: s.name.trim() || `Player ${seat + 1}`,
       bot: s.bot ?? null,
+      ...(s.back ? { back: s.back } : {}),
       seat,
       board,
       prizes: [],
