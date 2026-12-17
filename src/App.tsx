@@ -34,6 +34,7 @@ export default function App() {
 
   const go = (s: Screen) => {
     setScreen(s)
+    document.getElementById('root')?.scrollTo(0, 0)
     window.scrollTo(0, 0)
   }
 
