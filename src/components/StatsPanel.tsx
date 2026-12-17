@@ -1,6 +1,10 @@
 import type { ReactNode } from 'react'
 import type { Difficulty } from '../engine'
+import { useState } from 'react'
 import { totalGames, useStats } from '../lib/stats'
+import { ACHIEVEMENTS, type Achievement } from '../lib/achievements'
+import { Badge } from './Badge'
+import { Button, Dialog } from './ui'
 
 const LEVELS: { id: Difficulty; label: string; color: string }[] = [
   { id: 'easy', label: 'Easy', color: '#1f7bff' },
@@ -15,9 +19,12 @@ export function StatsPanel() {
 
   if (games === 0) {
     return (
-      <div className="cut bg-ink-800/90 p-6 text-center ring-1 ring-steel-400/20">
-        <p className="font-display text-lg font-semibold text-white">No games yet</p>
-        <p className="mt-1 text-steel-300">Play a game and your wins, streaks and records will show up here.</p>
+      <div className="flex flex-col gap-4">
+        <div className="cut bg-ink-800/90 p-6 text-center ring-1 ring-steel-400/20">
+          <p className="font-display text-lg font-semibold text-white">No games yet</p>
+          <p className="mt-1 text-steel-300">Play a game and your wins, streaks and records will show up here.</p>
+        </div>
+        <BadgeWall earned={s.achievements} />
       </div>
     )
   }
@@ -29,6 +36,8 @@ export function StatsPanel() {
         <Tile label="Win streak" value={s.streak} sub={`Best ${s.bestStreak}`} />
         <Tile label="Captured" value={s.captured} sub="cards" />
       </div>
+
+      <BadgeWall earned={s.achievements} />
 
       <Section title="Vs the computer">
         <div className="flex flex-col gap-3">
@@ -99,5 +108,46 @@ function Row({ label, value }: { label: string; value: ReactNode }) {
       <span className="text-steel-200">{label}</span>
       <span className="font-semibold text-white">{value}</span>
     </div>
+  )
+}
+
+function BadgeWall({ earned }: { earned: Record<string, number> }) {
+  const [open, setOpen] = useState<Achievement | null>(null)
+  const count = ACHIEVEMENTS.filter((a) => earned[a.id]).length
+  return (
+    <Section title={`Badges · ${count} of ${ACHIEVEMENTS.length}`}>
+      <div className="grid grid-cols-4 gap-x-2 gap-y-3 sm:grid-cols-6">
+        {ACHIEVEMENTS.map((a) => (
+          <button key={a.id} type="button" onClick={() => setOpen(a)} className="flex flex-col items-center gap-1" aria-label={a.name}>
+            <Badge a={a} earned={!!earned[a.id]} />
+            <span className={`line-clamp-2 text-center text-[11px] leading-tight ${earned[a.id] ? 'text-steel-100' : 'text-steel-500'}`}>
+              {a.name}
+            </span>
+          </button>
+        ))}
+      </div>
+      <Dialog
+        open={!!open}
+        title={open?.name ?? ''}
+        onClose={() => setOpen(null)}
+        actions={
+          <Button variant="primary" onClick={() => setOpen(null)}>
+            Close
+          </Button>
+        }
+      >
+        {open && (
+          <div className="flex flex-col items-center gap-3 text-center">
+            <div className="w-32">
+              <Badge a={open} earned={!!earned[open.id]} />
+            </div>
+            <p className="text-steel-100">{open.description}</p>
+            <p className="text-sm text-steel-400">
+              {earned[open.id] ? `Earned ${new Date(earned[open.id]).toLocaleDateString()}` : 'Not earned yet'}
+            </p>
+          </div>
+        )}
+      </Dialog>
+    </Section>
   )
 }

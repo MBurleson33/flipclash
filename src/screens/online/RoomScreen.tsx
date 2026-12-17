@@ -1,4 +1,5 @@
 import { recordGame } from '../../lib/stats'
+import { checkAchievements } from '../../lib/achievements'
 import { useMyCardBack } from '../../components/CardFace'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
@@ -234,7 +235,19 @@ function OnlineGame({
   useEffect(() => {
     if (view.phase !== 'finished' || !view.result || !me) return
     const key = `online-${room.code}-${view.turn}-${view.players.map((p) => p.prizes.map((c) => c.id).join('.')).join('|')}`
-    recordGame(key, { kind: 'online', won: view.result.winnerIds.length === 1 && view.result.winnerIds[0] === me.id, captured: me.prizes.length })
+    const won = view.result.winnerIds.length === 1 && view.result.winnerIds[0] === me.id
+    if (!recordGame(key, { kind: 'online', won, captured: me.prizes.length })) return
+    checkAchievements({
+      mode: 'online',
+      won,
+      turns: view.turn,
+      players: view.players.length,
+      myPrizes: me.prizes.map((c) => c.number),
+      opponentBest: Math.max(0, ...view.players.filter((p) => p.id !== me.id).map((p) => p.prizes.length)),
+      clashesLost: null,
+      ties: null,
+      peekedWins: null,
+    })
   }, [view.phase]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const act = (action: Action) => send({ t: 'act', action })

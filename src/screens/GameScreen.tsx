@@ -24,6 +24,7 @@ import { RevealStage } from './game/RevealStage'
 import { Victory } from './game/Victory'
 import { usePro } from '../lib/pro'
 import { recordGame, topLevel } from '../lib/stats'
+import { checkAchievements } from '../lib/achievements'
 import { CARD_BACKS, LEVEL_LABEL, type CardBackInfo } from '../components/CardFace'
 
 export const SAVE_KEY = 'flipclash.game.v1'
@@ -141,17 +142,36 @@ export function GameScreen({ initial, onExit, onRestart, onHowToPlay, onSaved }:
     state.result?.winnerIds.length === 1 &&
     state.result.winnerIds[0] === soloId &&
     state.players.some((p) => p.bot === 'medium')
-  // Stats: count each finished game once (keyed by its deal).
+  // Stats and achievements: count each finished game once (keyed by its deal).
   useEffect(() => {
     if (state.phase !== 'finished' || !state.result) return
     const key = `local-${state.seed}`
-    if (!soloId) return recordGame(key, { kind: 'passplay' })
+    if (!soloId) {
+      if (recordGame(key, { kind: 'passplay' })) {
+        checkAchievements({ mode: 'passplay', won: false, turns: state.turn, players: state.players.length, myPrizes: [], opponentBest: 0, clashesLost: null, ties: null, peekedWins: null })
+      }
+      return
+    }
     const level = topLevel(state.players.map((p) => p.bot))
     if (!level) return
     const winners = state.result.winnerIds
     const outcome = winners.length !== 1 ? (winners.includes(soloId) ? 'tie' : 'loss') : winners[0] === soloId ? 'win' : 'loss'
-    const me = state.players.find((p) => p.id === soloId)
-    recordGame(key, { kind: 'computer', level, outcome, turns: state.turn, captured: me?.prizes.length ?? 0 })
+    const me = state.players.find((p) => p.id === soloId)!
+    if (!recordGame(key, { kind: 'computer', level, outcome, turns: state.turn, captured: me.prizes.length })) return
+    const mine = state.history.filter((h) => h.attackerId === soloId || h.defenderId === soloId)
+    checkAchievements({
+      mode: 'computer',
+      won: outcome === 'win',
+      turns: state.turn,
+      players: state.players.length,
+      myPrizes: me.prizes.map((id) => state.cards[id].number),
+      opponentBest: Math.max(0, ...state.players.filter((p) => p.id !== soloId).map((p) => p.prizes.length)),
+      clashesLost: mine.filter((h) => h.winnerId && h.winnerId !== soloId).length,
+      ties: mine.filter((h) => h.winnerId === null).length,
+      peekedWins: new Set(
+        mine.filter((h) => h.attackerId === soloId && h.winnerId === soloId && me.peeked.includes(h.attackerPos)).map((h) => h.attackerPos),
+      ).size,
+    })
   }, [state.phase]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Reward card backs: beating a computer level for the first time wins that level's back.
@@ -166,6 +186,7 @@ export function GameScreen({ initial, onExit, onRestart, onHowToPlay, onSaved }:
     if (!won.length) return
     earnedThisGame.current = true
     update({ earned: [...settings.earned, ...won.map((b) => b.id)] })
+    window.setTimeout(() => checkAchievements(), 600) // Full Wardrobe
     const t = window.setTimeout(() => setNewBack(won[won.length - 1]), 1800)
     return () => window.clearTimeout(t)
   }, [soloWon]) // eslint-disable-line react-hooks/exhaustive-deps
