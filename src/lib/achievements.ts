@@ -58,7 +58,7 @@ export const ACHIEVEMENTS: Achievement[] = [
     test: (s) => s.bestStreak >= 3 },
   { id: 'unstoppable', group: 'Streaks & speed', name: 'Unstoppable', description: 'Win 10 games in a row against the computer', color: '#ff5a1f', icon: '☄️',
     test: (s) => s.bestStreak >= 10 },
-  { id: 'lightning-fast', group: 'Streaks & speed', name: 'Lightning Fast', description: 'Win in 6 turns or fewer', color: '#facc15', icon: '⏱️',
+  { id: 'lightning-fast', group: 'Streaks & speed', name: 'Lightning Fast', description: 'Win in 6 turns or fewer', color: '#22d3ee', icon: '⏱️',
     test: (_s, g) => !!g && g.won && g.mode !== 'passplay' && g.turns <= 6 },
 
   { id: 'top-dog', group: 'Clash moments', name: 'Top Dog', description: 'Capture a 13', color: '#f5b70a', icon: '🐶',
