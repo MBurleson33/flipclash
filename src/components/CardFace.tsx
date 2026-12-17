@@ -27,6 +27,7 @@ export function cardLabel(card: Card) {
 export const CARD_BACKS: { id: CardBackId; name: string; art: string | undefined; pro: boolean }[] = [
   { id: 'classic', name: 'Classic', art: artFor('card-back'), pro: false },
   { id: 'storm', name: 'Lightning Storm', art: artFor('card-back-storm'), pro: true },
+  { id: 'winter', name: 'Winter Lights', art: artFor('card-back-winter'), pro: true },
 ]
 
 const artOf = (id: string | null | undefined) => CARD_BACKS.find((b) => b.id === id)?.art
