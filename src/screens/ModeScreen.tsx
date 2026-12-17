@@ -11,7 +11,7 @@ const MODES = [
 export function ModeScreen({ onBack, onPick }: { onBack: () => void; onPick: (m: 'local' | 'ai' | 'online') => void }) {
   return (
     <main className="min-h-dvh">
-      <Backdrop />
+      <Backdrop holiday />
       <ScreenHeader title="Choose a mode" onBack={onBack} />
       <div className="mx-auto grid max-w-3xl gap-4 p-4 sm:grid-cols-3">
         {MODES.map((m) => (

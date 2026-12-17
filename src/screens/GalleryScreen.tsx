@@ -19,7 +19,7 @@ export function GalleryScreen({ onBack, initialTab = 'cards' }: { onBack: () => 
 
   return (
     <main className="min-h-dvh pb-10">
-      <Backdrop />
+      <Backdrop holiday />
       <ScreenHeader title="Collection" onBack={onBack} />
 
       <div className="px-4 pb-1">

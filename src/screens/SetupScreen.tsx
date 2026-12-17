@@ -54,7 +54,7 @@ export function SetupScreen({
 
   return (
     <main className="min-h-dvh">
-      <Backdrop />
+      <Backdrop holiday />
       <ScreenHeader title={mode === 'ai' ? 'Vs computer' : 'Local game'} onBack={onBack} />
       <div className="mx-auto max-w-md p-4">
         <h2 className="mb-2 font-display text-sm font-semibold tracking-widest text-steel-300 uppercase" id="pc">

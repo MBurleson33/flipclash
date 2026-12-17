@@ -68,7 +68,7 @@ export function HowToPlayScreen({ onBack, backLabel }: { onBack: () => void; bac
   const step = STEPS[i]
   return (
     <main className="flex min-h-dvh flex-col">
-      <Backdrop />
+      <Backdrop holiday />
       <ScreenHeader title="How to play" onBack={onBack} />
       <div className="no-scrollbar flex gap-2 overflow-x-auto px-4" role="tablist">
         {STEPS.map((s, j) => (
