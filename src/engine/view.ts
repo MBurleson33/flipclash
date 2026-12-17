@@ -16,6 +16,7 @@ export interface PlayerView {
   id: string
   name: string
   bot: import('./types').Difficulty | null
+  back?: string
   seat: number
   slots: SlotView[]
   prizes: Card[]
@@ -68,6 +69,7 @@ export function viewFor(state: GameState, viewerId: string | null): GameView {
       id: p.id,
       name: p.name,
       bot: p.bot,
+      back: p.back,
       seat: p.seat,
       slots,
       prizes: p.prizes.map((id) => state.cards[id]),

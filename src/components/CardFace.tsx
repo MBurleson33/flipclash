@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { createContext, useContext, useState, type ReactNode } from 'react'
 import type { Card, CardColor } from '../engine'
 import { artFor } from '../lib/art'
 import { useSettings, type CardBackId } from '../lib/settings'
@@ -29,12 +29,32 @@ export const CARD_BACKS: { id: CardBackId; name: string; art: string | undefined
   { id: 'storm', name: 'Lightning Storm', art: artFor('card-back-storm'), pro: true },
 ]
 
-/** The card back the player picked in Settings (Pro backs fall back to Classic without Pro). */
-export function useCardBackArt(): string | undefined {
+const artOf = (id: string | null | undefined) => CARD_BACKS.find((b) => b.id === id)?.art
+
+/** The back this device uses: the one picked in Settings (Pro backs need Pro, otherwise Classic). */
+export function useMyCardBack(): CardBackId {
   const { settings } = useSettings()
   const { isPro } = usePro()
   const chosen = CARD_BACKS.find((b) => b.id === settings.cardBack)
-  return (chosen && (!chosen.pro || isPro) ? chosen.art : undefined) ?? CARD_BACKS[0].art
+  return chosen && chosen.art && (!chosen.pro || isPro) ? chosen.id : 'classic'
+}
+
+// Each board shows its owner's back: online players show the back they picked,
+// computer players show the other back from yours (so their board is easy to tell apart),
+// and players sharing this device use its setting.
+const BackContext = createContext<string | null>(null)
+
+export function PlayerBack({ player, children }: { player: { bot: unknown; back?: string }; children: ReactNode }) {
+  const mine = useMyCardBack()
+  const other = CARD_BACKS.find((b) => b.id !== mine && b.art)?.id ?? mine
+  const id = player.bot ? other : player.back && artOf(player.back) ? player.back : mine
+  return <BackContext.Provider value={id}>{children}</BackContext.Provider>
+}
+
+function useCardBackArt(): string | undefined {
+  const mine = useMyCardBack()
+  const owner = useContext(BackContext)
+  return artOf(owner) ?? artOf(mine) ?? CARD_BACKS[0].art
 }
 
 /** Official card back (falls back to a drawn back if the file is missing). */

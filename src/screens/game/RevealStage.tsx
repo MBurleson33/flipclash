@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import type { GameView } from '../../engine/view'
 import { Board } from '../../components/Board'
-import { cardLabel } from '../../components/CardFace'
+import { cardLabel, PlayerBack } from '../../components/CardFace'
 import { FlipCard } from '../../components/FlipCard'
 import { Button, Marker, Pips } from '../../components/ui'
 import { ImpactFlash, Shine, Sparks, useFx } from '../../components/Effects'
@@ -138,6 +138,7 @@ export function RevealStage({
               <Fighter
                 name={nameOf(defender)}
                 seat={defender.seat}
+                player={defender}
                 card={dCard}
                 flipped={flipped}
                 win={decided && dWins}
@@ -150,6 +151,7 @@ export function RevealStage({
               <Fighter
                 name={nameOf(attacker)}
                 seat={attacker.seat}
+                player={attacker}
                 card={aCard}
                 flipped={flipped}
                 win={decided && aWins}
@@ -176,6 +178,7 @@ export function RevealStage({
               <Fighter
                 name={nameOf(attacker)}
                 seat={attacker.seat}
+                player={attacker}
                 card={aCard}
                 flipped={flipped}
                 win={decided && aWins}
@@ -188,6 +191,7 @@ export function RevealStage({
               <Fighter
                 name={nameOf(defender)}
                 seat={defender.seat}
+                player={defender}
                 card={dCard}
                 flipped={flipped}
                 win={decided && dWins}
@@ -269,9 +273,11 @@ function Fighter({
   tie,
   from,
   impact = false,
+  player,
 }: {
   name: string
   seat: number
+  player: { bot: unknown; back?: string }
   card: import('../../engine').Card
   flipped: boolean
   win: boolean
@@ -309,7 +315,9 @@ function Fighter({
         style={{ filter: lose ? 'grayscale(0.7) brightness(0.8)' : undefined, transition: 'filter 400ms' }}
       >
         <div className="relative">
-          <FlipCard card={card} faceUp={flipped} glow={win ? '#f5b70a' : tie ? '#aeb5be' : null} />
+          <PlayerBack player={player}>
+            <FlipCard card={card} faceUp={flipped} glow={win ? '#f5b70a' : tie ? '#aeb5be' : null} />
+          </PlayerBack>
           {win && (
             <div className="pointer-events-none absolute inset-0">
               <Shine play={1} strength={0.8} />

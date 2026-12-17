@@ -23,6 +23,7 @@ interface Member {
   token: string
   name: string
   seat: number | null
+  back?: string
 }
 
 interface RoomData {
@@ -117,15 +118,17 @@ export class Room extends DurableObject {
     if (msg.t === 'hello') {
       const token = String(msg.token ?? '').slice(0, 64)
       const name = cleanName(msg.name)
+      const back = msg.back === 'storm' ? 'storm' : 'classic' // card back shown to everyone else
       if (!token) return
       let member = data.members.find((m) => m.token === token)
       if (!member) {
-        member = { token, name: name || `Player ${data.members.length + 1}`, seat: null }
+        member = { token, name: name || `Player ${data.members.length + 1}`, seat: null, back }
         data.members.push(member)
         if (!data.hostToken) data.hostToken = token
       } else if (name && !data.game) {
         member.name = name
       }
+      member.back = back
       ws.serializeAttachment({ token } satisfies Attachment)
       if (!data.game) this.reseat()
       await this.save()
@@ -242,7 +245,7 @@ export class Room extends DurableObject {
     const players = data.seats.map((kind, i) => {
       if (kind === 'human') {
         const m = data.members.find((x) => x.seat === i)
-        return { name: m?.name ?? `Player ${i + 1}`, bot: null }
+        return { name: m?.name ?? `Player ${i + 1}`, bot: null, back: m?.back }
       }
       return { name: previous?.players[i]?.name ?? BOT_NAMES[i], bot: kind }
     })

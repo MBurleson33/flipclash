@@ -28,7 +28,7 @@ export interface RoomSnapshot {
 }
 
 export type ClientMessage =
-  | { t: 'hello'; token: string; name: string }
+  | { t: 'hello'; token: string; name: string; back?: string }
   | { t: 'setup'; seats: SeatKind[] }
   | { t: 'start' }
   | { t: 'act'; action: Action }

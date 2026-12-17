@@ -28,7 +28,7 @@ export async function createRoom(): Promise<string> {
 
 export type ConnectionState = 'connecting' | 'open' | 'reconnecting' | 'closed'
 
-export function useRoom(code: string, name: string) {
+export function useRoom(code: string, name: string, back?: string) {
   const [room, setRoom] = useState<RoomSnapshot | null>(null)
   const [conn, setConn] = useState<ConnectionState>('connecting')
   const [error, setError] = useState<string | null>(null)
@@ -49,7 +49,7 @@ export function useRoom(code: string, name: string) {
       ws.onopen = () => {
         attempt = 0
         setConn('open')
-        ws.send(JSON.stringify({ t: 'hello', token, name } satisfies ClientMessage))
+        ws.send(JSON.stringify({ t: 'hello', token, name, back } satisfies ClientMessage))
       }
       ws.onmessage = (e) => {
         let msg: ServerMessage
