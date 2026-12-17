@@ -8,7 +8,8 @@ export function CardBackPicker() {
   const pro = usePro()
   const inUse = useMyCardBack()
   const unlocked = useBackUnlocked()
-  const backs = CARD_BACKS.filter((b) => b.art)
+  // reward backs stay secret until they're won
+  const backs = CARD_BACKS.filter((b) => b.art && (!b.earn || unlocked(b)))
 
   return (
     <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4" role="radiogroup" aria-label="Card back">

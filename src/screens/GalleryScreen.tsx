@@ -48,7 +48,7 @@ export function GalleryScreen({ onBack, initialTab = 'cards' }: { onBack: () => 
 
       {tab === 'backs' ? (
         <div className="p-4">
-          <p className="mb-4 px-1 text-steel-300">Pick the back for your cards. Beat each computer level to win its back. The computer always plays with its level's back.</p>
+          <p className="mb-4 px-1 text-steel-300">Pick the back for your cards. Beat the computer to win secret card backs!</p>
           <CardBackPicker />
         </div>
       ) : (
