@@ -1,3 +1,4 @@
+import { recordGame } from '../../lib/stats'
 import { useMyCardBack } from '../../components/CardFace'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
@@ -228,6 +229,13 @@ function OnlineGame({
 
   useEffect(preloadCardArt, [])
   useEffect(() => setPick(null), [view.phase, view.turn])
+
+  // Stats: count this game once when it ends (keyed by the room and the captured cards).
+  useEffect(() => {
+    if (view.phase !== 'finished' || !view.result || !me) return
+    const key = `online-${room.code}-${view.turn}-${view.players.map((p) => p.prizes.map((c) => c.id).join('.')).join('|')}`
+    recordGame(key, { kind: 'online', won: view.result.winnerIds.length === 1 && view.result.winnerIds[0] === me.id, captured: me.prizes.length })
+  }, [view.phase]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const act = (action: Action) => send({ t: 'act', action })
 
