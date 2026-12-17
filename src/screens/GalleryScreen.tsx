@@ -5,8 +5,9 @@ import { Backdrop, Button, Dialog, ScreenHeader } from '../components/ui'
 import { CardBack, CardBox, CardFront, cardLabel, COLOR_HEX, COLOR_LABEL } from '../components/CardFace'
 import { hasAnyCardArt } from '../lib/art'
 import { CardBackPicker } from '../components/CardBackPicker'
+import { StatsPanel } from '../components/StatsPanel'
 
-export type CollectionTab = 'cards' | 'backs'
+export type CollectionTab = 'cards' | 'backs' | 'stats'
 
 export function GalleryScreen({ onBack, initialTab = 'cards' }: { onBack: () => void; initialTab?: CollectionTab }) {
   const [tab, setTab] = useState<CollectionTab>(initialTab)
@@ -23,11 +24,12 @@ export function GalleryScreen({ onBack, initialTab = 'cards' }: { onBack: () => 
       <ScreenHeader title="Collection" onBack={onBack} />
 
       <div className="px-4 pb-1">
-        <div className="grid grid-cols-2 gap-2" role="tablist" aria-label="Collection">
+        <div className="grid grid-cols-3 gap-2" role="tablist" aria-label="Collection">
           {(
             [
               ['cards', 'Cards'],
               ['backs', 'Card backs'],
+              ['stats', 'Stats'],
             ] as const
           ).map(([id, label]) => (
             <button
@@ -46,7 +48,11 @@ export function GalleryScreen({ onBack, initialTab = 'cards' }: { onBack: () => 
         </div>
       </div>
 
-      {tab === 'backs' ? (
+      {tab === 'stats' ? (
+        <div className="mx-auto max-w-md p-4">
+          <StatsPanel />
+        </div>
+      ) : tab === 'backs' ? (
         <div className="p-4">
           <p className="mb-4 px-1 text-steel-300">Pick the back for your cards. Beat the computer to win secret card backs!</p>
           <CardBackPicker />

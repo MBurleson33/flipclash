@@ -21,7 +21,7 @@ export default function App() {
   const [inviteCode] = useState(() => normalizeCode(new URLSearchParams(location.search).get('room') ?? ''))
   const [screen, setScreen] = useState<Screen>(inviteCode ? 'online' : 'home')
   // Collection opens on Cards from the menu, or on Card backs from Settings
-  const [collectionTab, setCollectionTab] = useState<'cards' | 'backs'>('cards')
+  const [collectionTab, setCollectionTab] = useState<'cards' | 'backs' | 'stats'>('cards')
   const [collectionFrom, setCollectionFrom] = useState<Screen>('home')
   const [roomCode, setRoomCode] = useState<string | null>(null)
   const [roomName, setRoomName] = useState('')
