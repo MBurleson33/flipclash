@@ -4,8 +4,12 @@ import { buildDeck, COLORS, type Card, type CardColor } from '../engine'
 import { Backdrop, Button, Dialog, ScreenHeader } from '../components/ui'
 import { CardBack, CardBox, CardFront, cardLabel, COLOR_HEX, COLOR_LABEL } from '../components/CardFace'
 import { hasAnyCardArt } from '../lib/art'
+import { CardBackPicker } from '../components/CardBackPicker'
 
-export function GalleryScreen({ onBack }: { onBack: () => void }) {
+export type CollectionTab = 'cards' | 'backs'
+
+export function GalleryScreen({ onBack, initialTab = 'cards' }: { onBack: () => void; initialTab?: CollectionTab }) {
+  const [tab, setTab] = useState<CollectionTab>(initialTab)
   const deck = useMemo(buildDeck, [])
   const [color, setColor] = useState<CardColor | 'all'>('all')
   const [num, setNum] = useState<number | 'all'>('all')
@@ -16,8 +20,39 @@ export function GalleryScreen({ onBack }: { onBack: () => void }) {
   return (
     <main className="min-h-dvh pb-10">
       <Backdrop />
-      <ScreenHeader title="Card gallery" onBack={onBack} />
+      <ScreenHeader title="Collection" onBack={onBack} />
 
+      <div className="px-4 pb-1">
+        <div className="grid grid-cols-2 gap-2" role="tablist" aria-label="Collection">
+          {(
+            [
+              ['cards', 'Cards'],
+              ['backs', 'Card backs'],
+            ] as const
+          ).map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              aria-selected={tab === id}
+              onClick={() => setTab(id)}
+              className={`cut-sm min-h-11 font-display font-semibold tracking-wide uppercase ${
+                tab === id ? 'bg-clash-500 text-white' : 'bg-ink-700 text-steel-200'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {tab === 'backs' ? (
+        <div className="p-4">
+          <p className="mb-4 px-1 text-steel-300">Pick the back for your cards. The computer plays with a different one so the boards are easy to tell apart.</p>
+          <CardBackPicker />
+        </div>
+      ) : (
+      <>
       <div className="sticky top-0 z-10 bg-ink-950/80 px-4 py-3 backdrop-blur">
         {/* filters wrap instead of side-scrolling, so every choice is visible on a phone */}
         <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Filter by color">
@@ -60,6 +95,8 @@ export function GalleryScreen({ onBack }: { onBack: () => void }) {
         ))}
       </div>
       <p className="px-4 text-center text-sm text-steel-500">{shown.length} cards</p>
+      </>
+      )}
 
       <Dialog
         open={!!open}

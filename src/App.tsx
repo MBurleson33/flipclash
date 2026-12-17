@@ -20,6 +20,9 @@ export default function App() {
   // An invite link (?room=ABCD) opens straight to the join screen.
   const [inviteCode] = useState(() => normalizeCode(new URLSearchParams(location.search).get('room') ?? ''))
   const [screen, setScreen] = useState<Screen>(inviteCode ? 'online' : 'home')
+  // Collection opens on Cards from the menu, or on Card backs from Settings
+  const [collectionTab, setCollectionTab] = useState<'cards' | 'backs'>('cards')
+  const [collectionFrom, setCollectionFrom] = useState<Screen>('home')
   const [roomCode, setRoomCode] = useState<string | null>(null)
   const [roomName, setRoomName] = useState('')
   const [notice, setNotice] = useState<string | null>(null)
@@ -193,11 +196,27 @@ export default function App() {
         />
       ) : null
     case 'gallery':
-      return <GalleryScreen onBack={() => go('home')} />
+      return <GalleryScreen onBack={() => go(collectionFrom)} initialTab={collectionTab} />
     case 'settings':
-      return <SettingsScreen onBack={() => go('home')} />
+      return (
+        <SettingsScreen
+          onBack={() => go('home')}
+          onCardBacks={() => {
+            setCollectionTab('backs')
+            setCollectionFrom('settings')
+            go('gallery')
+          }}
+        />
+      )
     default:
-      return <HomeScreen hasSave={!!game} onNav={(s) => (s === 'modes' ? playOrAsk('modes') : go(s))} onResume={() => go('game')} />
+      return <HomeScreen hasSave={!!game} onNav={(s) => {
+            if (s === 'gallery') {
+              setCollectionTab('cards')
+              setCollectionFrom('home')
+            }
+            if (s === 'modes') playOrAsk('modes')
+            else go(s)
+          }} onResume={() => go('game')} />
   }
   }
 }
